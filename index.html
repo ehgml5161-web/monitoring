@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>완판노트 - 현대해상 강서지점</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root {
+    --bg-cream: #F7F6F2;
+    --forest-green: #1E4D3B;
+    --forest-dark: #163A2C;
+    --terracotta: #C86D44;
+    --card-white: #FFFFFF;
+    --border-soft: #E6E3DC;
+    --text-main: #1F2421;
+    --text-sub: #666B68;
+    --yellow-answer: #FFF200;
+    --row-merge-bg: #F3F5F2;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #EFECE6;
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .app-shell {
+    width: 100%;
+    max-width: 540px;
+    min-height: 100vh;
+    background-color: var(--bg-cream);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: 0 0 28px rgba(22, 58, 44, 0.07);
+  }
+
+  /* Sticky Top Header (기존 크기 유지) */
+  .top-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background-color: var(--bg-cream);
+    border-bottom: 1px solid #EAE7DF;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .brand-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .brand-icon {
+    width: 36px;
+    height: 36px;
+    background-color: var(--forest-green);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    color: #FFFFFF;
+  }
+
+  .brand-icon::after {
+    content: '+';
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 14px;
+    height: 14px;
+    background-color: var(--terracotta);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid var(--bg-cream);
+  }
+
+  .brand-title {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--forest-green);
+    letter-spacing: -0.4px;
+  }
+
+  .incall-badge {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text-main);
+    text-decoration: none;
+    letter-spacing: -0.2px;
+  }
+
+  /* Main Container */
+  .main-content {
+    flex: 1;
+    padding: 16px 12px 28px;
+  }
+
+  /* Search Bar (기존 크기 유지) */
+  .search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: var(--card-white);
+    border: 1.5px solid var(--border-soft);
+    border-radius: 999px;
+    padding: 6px 6px 6px 18px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+    margin-bottom: 18px;
+  }
+
+  .search-box:focus-within {
+    border-color: var(--forest-green);
+  }
+
+  .search-box input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 14.5px;
+    font-family: inherit;
+    color: var(--text-main);
+    background: transparent;
+    padding-left: 8px;
+  }
+
+  .search-box input::placeholder {
+    color: #9A9E9B;
+  }
+
+  .search-icon-left {
+    color: #8E9390;
+    flex-shrink: 0;
+  }
+
+  .search-submit-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    background-color: var(--forest-green);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  /* Home Feature Cards (아이콘 옆에 글씨 배치 + 폰트 확대) */
+  .feature-card {
+    border-radius: 20px;
+    padding: 20px 20px;
+    margin-bottom: 14px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.12s ease;
+    border: 1px solid rgba(0, 0, 0, 0.05);
+  }
+
+  .feature-card:active {
+    transform: scale(0.99);
+  }
+
+  .feature-card.green-card {
+    background: linear-gradient(135deg, #EFF3EE 0%, #E5ECE5 100%);
+  }
+
+  .feature-card.peach-card {
+    background: linear-gradient(135deg, #F7EFE9 0%, #F2E5DC 100%);
+  }
+
+  .feature-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .feature-title-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .feature-icon-circle {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.88);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--forest-green);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    flex-shrink: 0;
+  }
+
+  .peach-card .feature-icon-circle {
+    color: var(--terracotta);
+  }
+
+  .shortcut-link {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--forest-green);
+    flex-shrink: 0;
+  }
+
+  .peach-card .shortcut-link {
+    color: var(--terracotta);
+  }
+
+  .feature-card h2 {
+    font-size: 20.5px;
+    font-weight: 800;
+    color: var(--text-main);
+    margin: 0;
+    letter-spacing: -0.3px;
+  }
+
+  .feature-card p {
+    font-size: 15px;
+    color: var(--text-sub);
+    padding-left: 2px;
+  }
+
+  /* Recent Section */
+  .section-heading {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--text-main);
+    margin: 22px 0 10px;
+  }
+
+  .recent-list {
+    background: var(--card-white);
+    border-radius: 18px;
+    border: 1px solid var(--border-soft);
+    overflow: hidden;
+  }
+
+  .recent-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 18px;
+    border-bottom: 1px solid #F0EEE8;
+    cursor: pointer;
+  }
+
+  .recent-item:last-child {
+    border-bottom: none;
+  }
+
+  .recent-item-name {
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--text-main);
+    flex: 1;
+    padding-right: 8px;
+    word-break: keep-all;
+  }
+
+  .recent-item-actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: #9A9E9B;
+    font-size: 18px;
+  }
+
+  .recent-del-btn {
+    background: none;
+    border: none;
+    color: #9A9E9B;
+    font-size: 17px;
+    cursor: pointer;
+    padding: 2px 4px;
+    line-height: 1;
+  }
+
+  .recent-empty {
+    padding: 22px;
+    text-align: center;
+    font-size: 15px;
+    color: var(--text-sub);
+  }
+
+  /* Tip Card */
+  .tip-card {
+    margin-top: 16px;
+    background-color: #EFECE6;
+    border-radius: 18px;
+    padding: 17px 18px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .tip-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    color: var(--terracotta);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .tip-title {
+    font-size: 15.5px;
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: 4px;
+  }
+
+  .tip-desc {
+    font-size: 14.5px;
+    color: var(--text-sub);
+    line-height: 1.45;
+  }
+
+  /* Subpage Header Bar */
+  .sub-nav-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: none;
+    font-family: inherit;
+    font-size: 18.5px;
+    font-weight: 800;
+    color: var(--forest-green);
+    cursor: pointer;
+    padding: 4px 0;
+  }
+
+  .save-img-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--card-white);
+    border: 1.5px solid #D5D9D4;
+    border-radius: 12px;
+    padding: 9px 15px;
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--forest-green);
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+  }
+
+  .save-img-btn:active {
+    background: #EEF2EE;
+  }
+
+  .count-label {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-sub);
+    margin-bottom: 10px;
+  }
+
+  /* Recent Chips in Product List */
+  .chips-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .recent-chip {
+    background: #EFECE6;
+    border: none;
+    border-radius: 10px;
+    padding: 9px 14px;
+    font-family: inherit;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--forest-green);
+    cursor: pointer;
+    text-align: left;
+  }
+
+  /* Product List Items */
+  .product-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .product-row {
+    background: var(--card-white);
+    border: 1px solid var(--border-soft);
+    border-radius: 16px;
+    padding: 16px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    transition: border-color 0.12s;
+  }
+
+  .product-row:hover {
+    border-color: var(--forest-green);
+  }
+
+  .product-row-left {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+
+  .prod-badge {
+    background-color: var(--forest-green);
+    color: #FFFFFF;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  .prod-name {
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--text-main);
+    word-break: keep-all;
+    line-height: 1.35;
+  }
+
+  .chevron-right {
+    color: #9A9E9B;
+    font-size: 18px;
+    flex-shrink: 0;
+    margin-left: 8px;
+  }
+
+  /* Common Tabs */
+  .tab-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .tab-btn {
+    flex: 1;
+    padding: 12px 12px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border-soft);
+    background: var(--card-white);
+    font-family: inherit;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--text-sub);
+    cursor: pointer;
+  }
+
+  .tab-btn.active {
+    background: var(--forest-green);
+    border-color: var(--forest-green);
+    color: #FFFFFF;
+  }
+
+  /* Detail Title & 4-Column Table */
+  .detail-title {
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: 14px;
+    letter-spacing: -0.4px;
+    word-break: keep-all;
+    line-height: 1.35;
+  }
+
+  .capture-area {
+    background-color: var(--bg-cream);
+    padding: 4px 0 8px;
+  }
+
+  .table-card {
+    background: var(--card-white);
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid #D8D6CE;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+  }
+
+  table.wanpan-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 13px;
+  }
+
+  table.wanpan-table thead th {
+    background-color: var(--forest-green);
+    color: #FFFFFF;
+    font-weight: 700;
+    padding: 11px 2px;
+    text-align: center;
+    border-right: 1px solid rgba(255, 255, 255, 0.15);
+    font-size: 12.5px;
+    letter-spacing: -0.4px;
+  }
+
+  table.wanpan-table thead th:last-child {
+    border-right: none;
+  }
+
+  table.wanpan-table tbody td {
+    border-bottom: 1px solid #E2E0D8;
+    border-right: 1px solid #E2E0D8;
+    padding: 11px 2px;
+    vertical-align: middle;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    line-height: 1.45;
+  }
+
+  table.wanpan-table tbody td:last-child {
+    border-right: none;
+  }
+
+  table.wanpan-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  /* 구분: 최대 3글자 정도 너비 (11%) + 보통 굵기 */
+  td.col-cat {
+    background-color: var(--row-merge-bg);
+    color: var(--forest-green);
+    font-weight: 400;
+    text-align: center;
+    font-size: 12.5px;
+    letter-spacing: -0.5px;
+    padding: 11px 2px;
+  }
+
+  /* 질문항목: 최대 4글자 정도 너비 (14.5%) + 보통 굵기 */
+  td.col-item {
+    background-color: #FFFFFF;
+    color: var(--text-main);
+    font-weight: 400;
+    text-align: center;
+    font-size: 12.5px;
+    letter-spacing: -0.5px;
+    padding: 11px 2px;
+  }
+
+  /* 질문내용: 넓은 너비 (60%) + 굵은 글씨 */
+  td.col-q {
+    background-color: #FFFFFF;
+    color: #1F2421;
+    font-weight: 700;
+    text-align: left;
+    padding: 11px 7px;
+    font-size: 13px;
+    line-height: 1.5;
+    cursor: pointer;
+  }
+
+  /* 답변: 최대 4글자 정도 너비 (14.5%) + 굵은 글씨 + #FF0000 */
+  td.col-a {
+    background-color: var(--yellow-answer);
+    color: #FF0000;
+    font-weight: 700;
+    text-align: center;
+    font-size: 12.5px;
+    letter-spacing: -0.5px;
+    padding: 11px 2px;
+  }
+
+  .bottom-back-wrap {
+    margin-top: 16px;
+  }
+
+  /* Search Results View */
+  .search-result-card {
+    background: var(--card-white);
+    border: 1px solid var(--border-soft);
+    border-radius: 16px;
+    padding: 16px 16px;
+    margin-bottom: 10px;
+    cursor: pointer;
+  }
+
+  .sr-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .sr-prod {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--forest-green);
+  }
+
+  .sr-cat {
+    font-size: 12.5px;
+    font-weight: 400;
+    background: #EFF3EE;
+    color: var(--forest-green);
+    padding: 3px 9px;
+    border-radius: 6px;
+  }
+
+  .sr-item-title {
+    font-size: 15.5px;
+    font-weight: 400;
+    margin-bottom: 5px;
+    color: var(--text-main);
+  }
+
+  .sr-q {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--text-main);
+    line-height: 1.5;
+    margin-bottom: 9px;
+  }
+
+  .sr-a {
+    display: inline-block;
+    background: var(--yellow-answer);
+    color: #FF0000;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+
+  /* Footer */
+  .footer-wrap {
+    margin-top: auto;
+  }
+
+  .wave-divider {
+    width: 100%;
+    height: 18px;
+    background-color: #EFECE6;
+    border-top-left-radius: 50% 18px;
+    border-top-right-radius: 50% 18px;
+  }
+
+  .disclaimer-box {
+    background-color: #EFECE6;
+    padding: 13px 16px 19px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 13.5px;
+    color: var(--text-sub);
+    line-height: 1.5;
+  }
+
+  .disclaimer-icon {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: #7D827F;
+  }
+
+  .bottom-brand-bar {
+    background-color: var(--forest-green);
+    color: #FFFFFF;
+    text-align: center;
+    padding: 17px 14px 21px;
+  }
+
+  .bottom-brand-bar .planned {
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    margin-bottom: 4px;
+  }
+
+  .bottom-brand-bar .sub {
+    font-size: 12.5px;
+    color: rgba(255, 255, 255, 0.78);
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(22, 58, 44, 0.95);
+    color: #fff;
+    padding: 11px 20px;
+    border-radius: 999px;
+    font-size: 14.5px;
+    font-weight: 700;
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Sticky Header -->
+  <header class="top-header">
+    <button class="brand-btn" onclick="goHome()">
+      <div class="brand-icon">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="8" y1="13" x2="16" y2="13"></line>
+          <line x1="8" y1="17" x2="13" y2="17"></line>
+        </svg>
+      </div>
+      <span class="brand-title">완판노트</span>
+    </button>
+    <a href="tel:1577-3223" class="incall-badge">인콜 (1577-3223)</a>
+  </header>
+
+  <!-- VIEW 1: HOME -->
+  <main id="view-home" class="main-content">
+    <div class="search-box">
+      <svg class="search-icon-left" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="text" id="home-search-input" placeholder="상품명 또는 질문항목을 검색하세요" onkeyup="if(event.key==='Enter') runGlobalSearch()">
+      <button class="search-submit-btn" onclick="runGlobalSearch()" aria-label="검색">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="feature-card green-card" onclick="openProductList()">
+      <div class="feature-card-top">
+        <div class="feature-title-group">
+          <div class="feature-icon-circle">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="8" y1="13" x2="16" y2="13"></line>
+              <line x1="8" y1="17" x2="13" y2="17"></line>
+            </svg>
+          </div>
+          <h2>상품별 안내</h2>
+        </div>
+        <span class="shortcut-link">바로가기 →</span>
+      </div>
+      <p>상품별 완판 질문과 답변을 확인하세요.</p>
+    </div>
+
+    <div class="feature-card peach-card" onclick="openCommonGuide('contractor')">
+      <div class="feature-card-top">
+        <div class="feature-title-group">
+          <div class="feature-icon-circle">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <polyline points="9 12 11 14 15 10"></polyline>
+            </svg>
+          </div>
+          <h2>공통 안내</h2>
+        </div>
+        <span class="shortcut-link">바로가기 →</span>
+      </div>
+      <p>계약자·피보험자 공통 질문을 확인하세요.</p>
+    </div>
+
+    <div class="section-heading">최근 확인한 상품</div>
+    <div id="home-recent-list" class="recent-list"></div>
+
+    <div class="tip-card">
+      <div class="tip-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M9 18h6"></path>
+          <path d="M10 22h4"></path>
+          <path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"></path>
+        </svg>
+      </div>
+      <div>
+        <div class="tip-title">완판노트 활용 TIP</div>
+        <div class="tip-desc">최근 확인한 상품은 첫 화면에서 바로 다시 열 수 있어요.</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- VIEW 2: PRODUCT LIST -->
+  <main id="view-products" class="main-content hidden">
+    <div class="sub-nav-bar">
+      <button class="back-btn" onclick="goHome()">‹ &nbsp;상품별 안내</button>
+    </div>
+    <div id="product-count-label" class="count-label">전체 21개</div>
+
+    <div class="search-box" style="margin-bottom: 14px;">
+      <svg class="search-icon-left" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="text" id="product-filter-input" placeholder="상품명 또는 초성으로 검색" oninput="renderProductList()">
+    </div>
+
+    <div id="list-recent-section">
+      <div class="count-label" style="font-weight:700; margin-bottom:8px;">최근 확인한 상품</div>
+      <div id="list-recent-chips" class="chips-wrap"></div>
+    </div>
+
+    <div id="product-list-container" class="product-list"></div>
+  </main>
+
+  <!-- VIEW 3: PRODUCT DETAIL -->
+  <main id="view-detail" class="main-content hidden">
+    <div class="sub-nav-bar">
+      <button class="back-btn" onclick="openProductList()">‹ &nbsp;상품별 안내</button>
+      <button class="save-img-btn" onclick="saveAsImage('capture-product', currentProductTitle)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        이미지 저장
+      </button>
+    </div>
+
+    <div id="capture-product" class="capture-area">
+      <h1 id="detail-product-title" class="detail-title"></h1>
+      <div class="table-card">
+        <table class="wanpan-table">
+          <colgroup>
+            <col style="width: 11%;">
+            <col style="width: 14.5%;">
+            <col style="width: 60%;">
+            <col style="width: 14.5%;">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>구분</th>
+              <th>질문항목</th>
+              <th>질문내용</th>
+              <th>답변</th>
+            </tr>
+          </thead>
+          <tbody id="detail-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="bottom-back-wrap">
+      <button class="back-btn" onclick="openProductList()">‹ &nbsp;상품별 안내</button>
+    </div>
+  </main>
+
+  <!-- VIEW 4: COMMON GUIDE -->
+  <main id="view-common" class="main-content hidden">
+    <div class="sub-nav-bar">
+      <button class="back-btn" onclick="goHome()">‹ &nbsp;공통 안내</button>
+      <button class="save-img-btn" onclick="saveAsImage('capture-common', currentCommonTitle)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="7 10 12 15 17 10"></polyline>
+          <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        이미지 저장
+      </button>
+    </div>
+
+    <div class="tab-bar">
+      <button id="tab-contractor" class="tab-btn active" onclick="openCommonGuide('contractor')">계약자 공통 (9)</button>
+      <button id="tab-insured" class="tab-btn" onclick="openCommonGuide('insured')">피보험자 (3)</button>
+    </div>
+
+    <div id="capture-common" class="capture-area">
+      <h1 id="common-guide-title" class="detail-title">계약자 공통</h1>
+      <div class="table-card">
+        <table class="wanpan-table">
+          <colgroup>
+            <col style="width: 11%;">
+            <col style="width: 14.5%;">
+            <col style="width: 60%;">
+            <col style="width: 14.5%;">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>구분</th>
+              <th>질문항목</th>
+              <th>질문내용</th>
+              <th>답변</th>
+            </tr>
+          </thead>
+          <tbody id="common-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="bottom-back-wrap">
+      <button class="back-btn" onclick="goHome()">‹ &nbsp;홈으로</button>
+    </div>
+  </main>
+
+  <!-- VIEW 5: GLOBAL SEARCH RESULTS -->
+  <main id="view-search" class="main-content hidden">
+    <div class="sub-nav-bar">
+      <button class="back-btn" onclick="goHome()">‹ &nbsp;검색 결과</button>
+    </div>
+    <div class="search-box" style="margin-bottom: 14px;">
+      <svg class="search-icon-left" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="text" id="result-search-input" placeholder="상품명 또는 질문항목을 검색하세요" oninput="renderGlobalSearch(this.value)">
+    </div>
+    <div id="search-count-label" class="count-label"></div>
+    <div id="search-results-container"></div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer-wrap">
+    <div class="wave-divider"></div>
+    <div class="disclaimer-box">
+      <svg class="disclaimer-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="16" x2="12" y2="12"></line>
+        <line x1="12" y1="8" x2="12.01" y2="8"></line>
+      </svg>
+      <span>본 서비스는 상품설명 업무지원용입니다. 실제 보장내용은 해당 상품의 약관 및 공식 안내자료를 확인하시기 바랍니다.</span>
+    </div>
+    <div class="bottom-brand-bar">
+      <div class="planned">PLANNED &amp; CREATED BY · 강서지점</div>
+      <div class="sub">Developed with AI assistance</div>
+    </div>
+  </footer>
+</div>
+
+<div id="toast" class="toast">이미지가 저장되었습니다.</div>
+
+<script>
+const COMMON_DATA = {"contractor": {"title": "계약자 공통", "items": [{"cat": "공통", "item": "모집자일치", "q": "고객님께서는 현대해상 00지점 소속의 000플래너로부터 보험을 가입하셨는데요 맞으십니까?", "a": "네"}, {"cat": "공통", "item": "자필서명", "q": "계약하실 때 계약자 OOO님께서 '청약서류'에 서면이나 전자적인(모바일/홈페이지/태블릿)방식으로 직접 서명하셨습니까?", "a": "네"}, {"cat": "공통", "item": "청약서, 상품설명서, 약관 교부 및 중요사항 설명", "q": "모집자는 고객님께 (금소법 등)관련법령에 따라 상품의 중요사항을 설명해야 하고, (관련)설명서도 제공해야 하며, 설명내용을 이해했다는 사실을 확인 받아야 합니다. 청약서 부본, (보험)약관, 상품설명서를 받으시고, 모집자로부터 약관의 중요한 내용을 충분히 설명 받으셨나요?", "a": "네"}, {"cat": "공통", "item": "품질보증해지", "q": "혹시라도 앞서 말씀드린 사항 중 한가지라도 제대로 이행되지 않은 경우 3개월 안에 계약취소를 요청하실 수 있는데 알고 계십니까?", "a": "네"}, {"cat": "공통", "item": "청약철회권", "q": "청약철회는 보험증권을 받은 날부터 15일, 청약일부터 30일 이내에 가능합니다. 청약철회 시 3일 이내에 보험료를 돌려드리는데, 해당 내용을 설명 받으셨나요?", "a": "네"}, {"cat": "공통", "item": "고지의무", "q": "직업, 건강상태 등 '계약전 알릴의무 사항'을 제대로 알리지 않으면, 향후 보험금 지급이 제한될 수 있는데요. 고객님께서 해당 내용을 정확히 확인하고 작성하셨습니까?", "a": "네"}, {"cat": "공통", "item": "청구권 소멸시효", "q": "보험금 지급 청구권, 보험료 반환 청구권은 3년 이내에 행사 해야 합니다. 3년 초과 시 소멸 시효 완성으로 보험금 또는 보험료를 받을 수 없다는 설명 들으셨나요?", "a": "네"}, {"cat": "해약환급금 (보장성)", "item": "해약환급금미지급형 外", "q": "중도해지 및 만기 시 환급금이 납입한 보험료보다 적거나 없을 수 있다는 설명 들으셨나요?", "a": "네"}, {"cat": "해약환급금 (보장성)", "item": "해약환급금미지급형", "q": "보험료 납입기간 중 중도해지시 해약환급금이 지급되지 않는다는 설명을 들으셨나요?", "a": "네"}]}, "insured": {"title": "피보험자", "items": [{"cat": "피보험자", "item": "본인확인", "q": "지금부터 진행하는 내용은 고객님의 권리보호를 위해 녹음 됩니다. 답변 하시는 내용은 향후 민원발생시 중요한 근거자료로 활용 되오니 정확한 답변 부탁 드리겠습니다. [피보험자 성함] 고객님 맞으십니까?", "a": "네"}, {"cat": "피보험자", "item": "자필서명", "q": "계약자와 피보험자가 다른 계약의 경우, 피보험자이신 000님의 계약체결에 대한 동의가 반드시 필요합니다. 자필서명이 정확하게 이루어지지 않은 경우 무효계약으로 고객님께서 불이익을 보실 수 있습니다. 고객님께서 청약서에 서면이나 지문인증 방식으로 직접 서명하셨습니까?", "a": "네"}, {"cat": "피보험자", "item": "계약 전 알릴의무 (고지의무)", "q": "직업, 건강상태 등 계약전 알릴의무 사항을 제대로 알리지 않으면 향후 보험금 지급이 제한될 수 있는데요. 고객님께서 해당 내용을 정확히 확인하고 작성 하셨습니까?", "a": "네"}]}};
+const PRODUCTS_DATA = [{"id": "perfect-plus", "name": "퍼펙트플러스종합보험", "items": [{"cat": "수술 담보", "item": "수술급여 차등지급", "q": "수술비 담보를 가입하셨는데요, 이 담보의 수술급여금은 수술 종류에 따라 다르게 지급된다는 설명 들으셨나요?", "a": "네"}, {"cat": "암", "item": "면책기간", "q": "암 관련 담보의 보장개시일은 가입 첫날부터 적용된다고 설명 받으셨나요? 아니면, 91일째부터 적용된다고 설명 받으셨나요?", "a": "91일째 부터"}, {"cat": "암", "item": "재진단암 보장", "q": "재진단암 치료보험금은 ‘첫번째 암' 진단 확정되고 2년 경과 후, 약관에서 정한 '재진단암' 진단시 보험금이 지급된다는 설명 들으셨습니까?", "a": "네"}, {"cat": "암", "item": "감액기간", "q": "소액암, 유사암(갑상선암) 등의 암진단시 가입 후 \"일정기간\" 동안은 보험금의 50%만 지급됩니다, 이 기간이 얼마나 된다고 들으셨나요?", "a": "가입후 1년 이내"}, {"cat": "암", "item": "간접치료 보장", "q": "암의 직접치료가 아닌 후유증, 합병증 등을 치료할 경우 보장은 어떻게 된다고 설명 들으셨습니까?", "a": "보장되지 않음"}, {"cat": "중복 가입 비례 보상", "item": "벌금", "q": "화재벌금 또는 과실치사상벌금 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?", "a": "비례보상"}, {"cat": "중복 가입 비례 보상", "item": "일상생활 배상책임", "q": "일상생활배상책임 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?", "a": "비례보상"}, {"cat": "중복 가입 비례 보상", "item": "법률비용", "q": "법률비용 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?", "a": "비례보상"}, {"cat": "갱신형", "item": "보험료 변동", "q": "갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?", "a": "인상이나 인하될 수 있음"}, {"cat": "보장 기간 불일치 특약", "item": "특약별 보장기간", "q": "가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?", "a": "네"}]}, {"id": "simple-31010", "name": "간편한3.10.10건강보험", "items": [{"cat": "유병자", "item": "일반심사 비교 (간편심사)", "q": "가입하신 상품은 가입심사기준이 완화된 간편심사 상품으로 일반심사 상품보다 보험료가 저렴하다고 설명 받으셨나요, 아니면 비싸다고 설명 받으셨나요?", "a": "(보험료가) 비싸다고"}, {"cat": "수술담보", "item": "수술급여 차등지급", "q": "수술비 담보를 가입하셨는데요, 이 담보의 수술급여금은 수술 종류에 따라 다르게 지급된다는 설명 들으셨나요?", "a": "네"}, {"cat": "암", "item": "면책기간", "q": "암 관련 담보의 보장개시일은 가입 첫날부터 적용된다고 설명 받으셨나요? 아니면, 91일째부터 적용된다고 설명 받으셨나요?", "a": "91일째 부터"}, {"cat": "암", "item": "재진단암 보장", "q": "재진단암 치료보험금은 ‘첫번째 암' 진단 확정되고 2년 경과 후, 약관에서 정한 '재진단암' 진단시 보험금이 지급된다는 설명 들으셨습니까?", "a": "네"}, {"cat": "암", "item": "감액기간", "q": "소액암, 유사암(갑상선암) 등의 암진단시 가입 후 \"일정기간\" 동안은 보험금의 50%만 지급됩니다, 이 기간이 얼마나 된다고 들으셨나요?", "a": "가입후 1년 이내"}, {"cat": "암", "item": "간접치료 보장", "q": "암의 직접치료가 아닌 후유증, 합병증 등을 치료할 경우 보장은 어떻게 된다고 설명 들으셨습니까?", "a": "보장되지 않음"}, {"cat": "갱신형", "item": "보험료 변동", "q": "갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?", "a": "인상이나 인하될 수 있음"}, {"cat": "보장 기간 불일치 특약", "item": "특약별 보장기간", "q": "가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?", "a": "네"}, {"cat": "중복 가입 비례 보상", "item": "일상생활 배상책임", "q": "일상생활배상책임 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?", "a": "비례보상"}]}, {"id": "naemam-n", "name": "내맘엔(N)맞춤간편건강보험", "items": [{"cat": "유병자", "item": "일반심사 비교 (간편심사)", "q": "가입하신 상품은 가입심사기준이 완화된 간편심사 상품으로 일반심사 상품보다 보험료가 저렴하다고 설명 받으셨나요, 아니면 비싸다고 설명 받으셨나요?", "a": "(보험료가) 비싸다고"}, {"cat": "수술담보", "item": "수술급여 차등지급", "q": "수술비 담보를 가입하셨는데요, 이 담보의 수술급여금은 수술 종류에 따라 다르게 지급된다는 설명 들으셨나요?", "a": "네"}, {"cat": "암", "item": "면책기간", "q": "암 관련 담보의 보장개시일은 가입 첫날부터 적용된다고 설명 받으셨나요? 아니면, 91일째부터 적용된다고 설명 받으셨나요?", "a": "91일째 부터"}, {"cat": "암", "item": "재진단암 보장", "q": "재진단암 치료보험금은 ‘첫번째 암' 진단 확정되고 2년 경과 후, 약관에서 정한 '재진단암' 진단시 보험금이 지급된다는 설명 들으셨습니까?", "a": "네"}, {"cat": "암", "item": "감액기간", "q": "소액암, 유사암(갑상선암) 등의 암진단시 가입 후 \"일정기간\" 동안은 보험금의 50%만 지급됩니다, 이 기간이 얼마나 된다고 들으셨나요?", "a": "가입후 1년 이내"}, {"cat": "암", "item": "간접치료 보장", "q": "암의 직접치료가 아닌 후유증, 합병증 등을 치료할 경우 보장은 어떻게 된다고 설명 들으셨습니까?", "a": "보장되지 않음"}, {"cat": "갱신형", "item": "보험료 변동", "q": "갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?", "a": "인상이나 인하될 수 있음"}, {"cat": "보장 기간 불일치 특약", "item": "특약별 보장기간", "q": "가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?", "a": "네"}, {"cat": "중복 가입 비례 보상", "item": "일상생활 배상책임", "q": "일상생활배상책임 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?", "a": "비례보상"}]}, {"id": "naesam-3n", "name": "내삶엔(3N)맞춤간편건강보험", "items": [{"cat": "유병자", "item": "일반심사 비교 (간편심사)", "q": "가입하신 상품은 가입심사기준이 완화된 간편심사 상품으로 일반심사 상품보다 보험료가 저렴하다고 설명 받으셨나요, 아니면 비싸다고 설명 받으셨나요?", "a": "(보험료가) 비싸다고"}, {"cat": "수술담보", "item": "수술급여 차등지급", "q": "수술비 담보를 가입하셨는데요, 이 담보의 수술급여금은 수술 종류에 따라 다르게 지급된다는 설명 들으셨나요?", "a": "네"}, {"cat": "암", "item": "면책기간", "q": "암 관련 담보의 보장개시일은 가입 첫날부터 적용된다고 설명 받으셨나요? 아니면, 91일째부터 적용된다고 설명 받으셨나요?", "a": "91일째 부터"}, {"cat": "암", "item": "재진단암 보장", "q": "재진단암 치료보험금은 ‘첫번째 암' 진단 확정되고 2년 경과 후, 약관에서 정한 '재진단암' 진단시 보험금이 지급된다는 설명 들으셨습니까?", "a": "네"}, {"cat": "암", "item": "감액기간", "q": "소액암, 유사암(갑상선암) 등의 암진단시 가입 후 \"일정기간\" 동안은 보험금의 50%만 지급됩니다, 이 기간이 얼마나 된다고 들으셨나요?", "a": "가입후 1년 이내"}, {"cat": "암", "item": "간접치료 보장", "q": "암의 직접치료가 아닌 후유증, 합병증 등을 치료할 경우 보장은 어떻게 된다고 설명 들으셨습니까?", "a": "보장되지 않음"}, {"cat": "갱신형", "item": "보험료 변동", "q": "갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?", "a": "인상이나 인하될 수 있음"}, {"cat": "보장 기간 불일치 특약", "item": "특약별 보장기간", "q": "가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?", "a": "네"}, {"cat": "중복 가입 비례 보상", "item": "일상생활 배상책임", "q": "일상생활배상책임 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?", "a": "비례보상"}]}, {"id": "newhicar-driver", "name": "뉴하이카운전자·바이크보험", "items": [{"cat": "수술 담보", "item": "수술급여 차등지급", "q": "수술비 담보를 가입하셨는데요, 이 담보의 수술급여금은 수술 종류에 따라 다르게 지급된다는 설명 들으셨나요?", "a": "네"}, {"cat": "중복 가입 비례 보상", "item": "벌금", "q": "화재벌금 또는 과실치사상벌금 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?", "a": "비례보상"}, {"cat": "중복 가입 비례 보상", "item": "일상생활 배상책임", "q": "일상생활배상책임 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?", "a": "비례보상"}, {"cat": "중복 가입 비례 보상", "item": "법률비용", "q": "법률비용 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?", "a": "비례보상"}, {"cat": "중복 가입 비례 보상", "item": "홀인원", "q": "홀인원비용 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?", "a": "비례보상"}, {"cat": "중복 가입 비례 보상", "item": "가전수리", "q": "가전제품 수리비용 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?", "a": "비례보상"}, {"cat": "운전자", "item": "비용담보 비례보상", "q": "실제발생 손해를 보장하는 담보(변호사선임비용, 벌금, 자동차사고처리지원금 등)는 실제손해액 한도로 비례보상 된다고 설명 들으셨나요, 중복보상 된다고 설명 들으셨나요?", "a": "비례보상"}, {"cat": "운전자", "item": "면책사항", "q": "면허정지, 취소, 벌금 등의 비용담보는 도주, 음주, 무면허 운전 중 사고시 보장여부는 어떻게 설명 들으셨습니까?", "a": "보장안됨"}, {"cat": "운전자", "item": "자녀할인 (만12세 이하)", "q": "만12세이하 자녀가 있는 경우 보험료를 할인 받으실 수 있는데요. 해당 내용을 설명 받으셨습니까?", "a": "네"}, {"cat": "갱신형", "item": "보험료 변동", "q": "갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?", "a": "인상이나 인하될 수 있음"}, {"cat": "보장 기간 불일치 특약", "item": "특약별 보장기간", "q": "가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?", "a": "네"}]}, {"id": "good-star", "name": "굿앤굿스타종합보험", "items": [{"cat": "수술 담보", "item": "수술급여 차등지급", "q": "수술비 담보를 가입하셨는데요, 이 담보의 수술급여금은 수술 종류에 따라 다르게 지급된다는 설명 들으셨나요?", "a": "네"}, {"cat": "질병", "item": "면책기간", "q": "암 관련 담보의 보장개시일은 가입 첫날부터 적용된다고 설명 받으셨나요? 아니면, 91일째부터 적용된다고 설명 받으셨나요?", "a": "91일째 부터"}, {"cat": "암", "item": "재진단암 보장", "q": "재진단암 치료보험금은 ‘첫번째 암' 진단 확정되고 2년 경과 후, 약관에서 정한 '재진단암' 진단시 보험금이 지급된다는 설명 들으셨습니까?", "a": "네"}, {"cat": "암", "item": "감액기간", "q": "소액암, 유사암(갑상선암) 등의 암진단시 가입 후 \"일정기간\" 동안은 보험금의 50%만 지급됩니다, 이 기간이 얼마나 된다고 들으셨나요?", "a": "가입후 1년 이내"}, {"cat": "암", "item": "간접치료 보장", "q": "암의 직접치료가 아닌 후유증, 합병증 등을 치료할 경우 보장은 어떻게 된다고 설명 들으셨습니까?", "a": "보장되지 않음"}, {"cat": "중복 가입 비례 보상", "item": "일상생활 배상책임", "q": "일상생활배상책임 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?", "a": "비례보상"}, {"cat": "중복 가입 비례 보상", "item": "법률비용", "q": "법률비용 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?", "a": "비례보상"}, {"cat": "갱신형", "item": "보험료 변동", "q": "갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?", "a": "인상이나 인하될 수 있음"}, {"cat": "보장 기간 불일치 특약", "item": "특약별 보장기간", "q": "가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?", "a": "네"}]}, {"id": "good-child", "name": "굿앤굿어린이종합보험", "items": [{"cat": "수술 담보", "item": "수술급여 차등지급", "q": "수술비 담보를 가입하셨는데요, 이 담보의 수술급여금은 수술 종류에 따라 다르게 지급된다는 설명 들으셨나요?", "a": "네"}, {"cat": "질병", "item": "면책기간", "q": "암 관련 담보의 보장개시일은 가입 첫날부터 적용된다고 설명 받으셨나요? 아니면, 91일째부터 적용된다고 설명 받으셨나요?", "a": "91일째 부터"}, {"cat": "암", "item": "재진단암 보장", "q": "재진단암 치료보험금은 ‘첫번째 암' 진단 확정되고 2년 경과 후, 약관에서 정한 '재진단암' 진단시 보험금이 지급된다는 설명 들으셨습니까?", "a": "네"}, {"cat": "암", "item": "감액기간", "q": "소액암, 유사암(갑상선암) 등의 암진단시 가입 후 \"일정기간\" 동안은 보험금의 50%만 지급됩니다, 이 기간이 얼마나 된다고 들으셨나요?", "a": "가입후 1년 이내"}, {"cat": "암", "item": "간접치료 보장", "q": "암의 직접치료가 아닌 후유증, 합병증 등을 치료할 경우 보장은 어떻게 된다고 설명 들으셨습니까?", "a": "보장되지 않음"}, {"cat": "중복 가입 비례 보상", "item": "일상생활 배상책임", "q": "일상생활배상책임 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?", "a": "비례보상"}, {"cat": "중복 가입 비례 보상", "item": "법률비용", "q": "법률비용 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?", "a": "비례보상"}, {"cat": "갱신형", "item": "보험료 변동", "q": "갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?", "a": "인상이나 인하될 수 있음"}, {"cat": "보장 기간 불일치 특약", "item": "특약별 보장기간", "q": "가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?", "a": "네"}]}, {"id": "good-1540", "name": "굿앤굿1540종합보험", "items": [{"cat": "수술 담보", "item": "수술급여 차등지급", "q": "수술비 담보를 가입하셨는데요, 이 담보의 수술급여금은 수술 종류에 따라 다르게 지급된다는 설명 들으셨나요?", "a": "네"}, {"cat": "질병", "item": "면책기간", "q": "암 관련 담보의 보장개시일은 가입 첫날부터 적용된다고 설명 받으셨나요? 아니면, 91일째부터 적용된다고 설명 받으셨나요?", "a": "91일째 부터"}, {"cat": "암", "item": "재진단암 보장", "q": "재진단암 치료보험금은 ‘첫번째 암' 진단 확정되고 2년 경과 후, 약관에서 정한 '재진단암' 진단시 보험금이 지급된다는 설명 들으셨습니까?", "a": "네"}, {"cat": "암", "item": "감액기간", "q": "소액암, 유사암(갑상선암) 등의 암진단시 가입 후 \"일정기간\" 동안은 보험금의 50%만 지급됩니다, 이 기간이 얼마나 된다고 들으셨나요?", "a": "가입후 1년 이내"}, {"cat": "암", "item": "간접치료 보장", "q": "암의 직접치료가 아닌 후유증, 합병증 등을 치료할 경우 보장은 어떻게 된다고 설명 들으셨습니까?", "a": "보장되지 않음"}, {"cat": "중복 가입 비례 보상", "item": "일상생활 배상책임", "q": "일상생활배상책임 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?", "a": "비례보상"}, {"cat": "중복 가입 비례 보상", "item": "법률비용", "q": "법률비용 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?", "a": "비례보상"}, {"cat": "갱신형", "item": "보험료 변동", "q": "갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?", "a": "인상이나 인하될 수 있음"}, {"cat": "보장 기간 불일치 특약", "item": "특약별 보장기간", "q": "가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?", "a": "네"}]}, {"id": "happy-life", "name": "행복가득생활보장보험", "items": [{"cat": "수술 담보", "item": "수술급여 차등지급", "q": "수술비 담보를 가입하셨는데요, 이 담보의 수술급여금은 수술 종류에 따라 다르게 지급된다는 설명 들으셨나요?", "a": "네"}, {"cat": "갱신형", "item": "보험료 변동", "q": "갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?", "a": "인상이나 인하될 수 있음"}, {"cat": "보장 기간 불일치 특약", "item": "특약별 보장기간", "q": "가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?", "a": "네"}, {"cat": "중복 가입 비례 보상", "item": "벌금", "q": "화재벌금 또는 과실치사상벌금 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?", "a": "비례보상"}, {"cat": "중복 가입 비례 보상", "item": "일상생활 배상책임", "q": "일상생활배상책임 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?", "a": "비례보상"}, {"cat": "중복 가입 비례 보상", "item": "법률", "q": "법률비용 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?", "a": "비례보상"}, {"cat": "중복 가입 비례 보상", "item": "홀인원", "q": "홀인원비용 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?", "a": "비례보상"}, {"cat": "중복 가입 비례 보상", "item": "가전수리", "q": "가전제품 수리비용 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?", "a": "비례보상"}]}, {"id": "success-master", "name": "성공마스터재산종합보험", "items": [{"cat": "갱신형", "item": "보험료 변동", "q": "갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?", "a": "인상이나 인하될 수 있음"}, {"cat": "보장 기간 불일치 특약", "item": "특약별 보장기간", "q": "가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?", "a": "네"}, {"cat": "중복 가입 비례 보상", "item": "벌금", "q": "화재벌금 또는 과실치사상벌금 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?", "a": "비례보상"}, {"cat": "중복 가입 비례 보상", "item": "일상생활 배상책임", "q": "일상생활배상책임 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?", "a": "비례보상"}, {"cat": "중복 가입 비례 보상", "item": "법률", "q": "법률비용 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?", "a": "비례보상"}, {"cat": "중복 가입 비례 보상", "item": "가전수리", "q": "가전제품 수리비용 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?", "a": "비례보상"}]}, {"id": "silson-medical", "name": "실손의료비보장보험", "items": [{"cat": "실손", "item": "비례보상", "q": "실손의료비 담보에 중복 가입시 실제손해액을 한도로 비례보상 된다고 설명 들으셨나요, 아니면 중복보상 된다고 설명 들으셨나요?", "a": "비례보상"}, {"cat": "실손", "item": "보상제외", "q": "성형수술, 교정, 보신용 영양제 등 치료목적이 아닌 의료비와 한방·치과 관련 비급여 의료비 등도 보장받으실 수 있다고 설명 들으셨나요?", "a": "보장안됨"}, {"cat": "실손", "item": "자기 부담금 확인", "q": "보장대상 의료비 중 중증 비급여 항목, 비중증 비급여 항목의 자기부담률은 각각 몇 %라고 들으셨나요?", "a": "중증 비급여 30% 비중증 비급여 50%"}, {"cat": "갱신형", "item": "보험료 변동", "q": "갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?", "a": "인상이나 인하될 수 있음"}, {"cat": "보장 기간 불일치 특약", "item": "특약별 보장기간", "q": "가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?", "a": "네"}]}, {"id": "senior-silson", "name": "노후실손의료비보장보험", "items": [{"cat": "실손", "item": "비례보상", "q": "실손의료비 담보에 중복 가입시 실제손해액을 한도로 비례보상 된다고 설명 들으셨나요, 아니면 중복보상 된다고 설명 들으셨나요?", "a": "비례보상"}, {"cat": "실손", "item": "보상제외", "q": "성형수술, 교정, 보신용 영양제 등 치료목적이 아닌 의료비와 한방·치과 관련 비급여 의료비 등도 보장받으실 수 있다고 설명 들으셨나요?", "a": "보장안됨"}, {"cat": "실손", "item": "자기 부담금 확인", "q": "보장대상 의료비 중 중증 비급여 항목, 비중증 비급여 항목의 자기부담률은 각각 몇 %라고 들으셨나요?", "a": "중증 비급여 30% 비중증 비급여 50%"}, {"cat": "갱신형", "item": "보험료 변동", "q": "갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?", "a": "인상이나 인하될 수 있음"}, {"cat": "보장 기간 불일치 특약", "item": "특약별 보장기간", "q": "가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?", "a": "네"}]}, {"id": "sick-silson", "name": "유병력자실손의료비보장보험", "items": [{"cat": "실손", "item": "비례보상", "q": "실손의료비 담보에 중복 가입시 실제손해액을 한도로 비례보상 된다고 설명 들으셨나요, 아니면 중복보상 된다고 설명 들으셨나요?", "a": "비례보상"}, {"cat": "실손", "item": "보상제외", "q": "성형수술, 교정, 보신용 영양제 등 치료목적이 아닌 의료비와 한방·치과 관련 비급여 의료비 등도 보장받으실 수 있다고 설명 들으셨나요?", "a": "보장안됨"}, {"cat": "실손", "item": "자기부담금 (유병자)", "q": "보장대상 의료비 중 급여부분의 자기부담금은 몇 %로 설명 들으셨습니까?", "a": "30%"}, {"cat": "갱신형", "item": "보험료 변동", "q": "갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?", "a": "인상이나 인하될 수 있음"}, {"cat": "보장 기간 불일치 특약", "item": "특약별 보장기간", "q": "가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?", "a": "네"}]}, {"id": "perfect-care", "name": "퍼펙트케어간병보험", "items": [{"cat": "치매", "item": "가입목적", "q": "가입하신 상품이 저축 또는 연금 목적의 상품이라고 설명 받으셨나요, 치매진단 등을 보장하는 보장성상품이라고 설명 받으셨나요?", "a": "보장성 상품"}, {"cat": "치매", "item": "보장대상", "q": "가입하신 치매진단비는 경도, 증등도, 중증치매척도검사 결과에 따라 보장된다는 설명 들으셨나요?", "a": "네"}, {"cat": "치매", "item": "대리청구인", "q": "대리청구인 지정제도(사전 지정 대리인을 통한 보험금 청구)에 대해 설명 들으셨습니까?", "a": "네"}, {"cat": "유병자", "item": "일반심사 비교 (간편심사)", "q": "가입하신 상품은 가입심사기준이 완화된 간편심사 상품으로 일반심사 상품보다 보험료가 저렴하다고 설명 받으셨나요, 아니면 비싸다고 설명 받으셨나요?", "a": "(보험료가) 비싸다고"}]}, {"id": "life-dignity", "name": "인생의품격종합보험", "items": [{"cat": "해지 환급금", "item": "해지환급금 미지급형", "q": "보험료 납입기간 중 중도해지 시 해약환급금이 지급되지 않는다는 설명을 들으셨나요?", "a": "네"}, {"cat": "수술 담보", "item": "수술급여 차등지급", "q": "수술비 담보를 가입하셨는데요, 이 담보의 수술급여금은 수술 종류에 따라 다르게 지급된다는 설명 들으셨나요?", "a": "네"}, {"cat": "암", "item": "면책기간", "q": "암 관련 담보의 보장개시일은 가입 첫날부터 적용된다고 설명 받으셨나요? 아니면, 91일째부터 적용된다고 설명 받으셨나요?", "a": "91일째 부터"}, {"cat": "암", "item": "감액기간", "q": "소액암, 유사암(갑상선암) 등의 암진단시 가입 후 \"일정기간\" 동안은 보험금의 50%만 지급됩니다, 이 기간이 얼마나 된다고 들으셨나요?", "a": "가입후 1년 이내"}, {"cat": "암", "item": "간접치료 보장", "q": "암의 직접치료가 아닌 후유증, 합병증 등을 치료할 경우 보장은 어떻게 된다고 설명 들으셨습니까?", "a": "보장되지 않음"}, {"cat": "치매", "item": "가입목적", "q": "가입하신 상품이 저축 또는 연금 목적의 상품이라고 설명 받으셨나요, 치매진단 등을 보장하는 보장성상품이라고 설명 받으셨나요?", "a": "보장성 상품"}, {"cat": "치매", "item": "보장대상", "q": "가입하신 치매진단비는 경도, 증등도, 중증치매척도검사 결과에 따라 보장된다는 설명 들으셨나요?", "a": "네"}, {"cat": "치매", "item": "대리청구인", "q": "대리청구인 지정제도(사전 지정 대리인을 통한 보험금 청구)에 대해 설명 들으셨습니까?", "a": "네"}, {"cat": "유병자", "item": "일반심사 비교 (간편심사)", "q": "가입하신 상품은 가입심사기준이 완화된 간편심사 상품으로 일반심사 상품보다 보험료가 저렴하다고 설명 받으셨나요, 아니면 비싸다고 설명 받으셨나요?", "a": "(보험료가) 비싸다고"}, {"cat": "갱신형", "item": "보험료 변동", "q": "갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?", "a": "인상이나 인하될 수 있음"}, {"cat": "보장 기간 불일치 특약", "item": "특약별 보장기간", "q": "가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?", "a": "네"}]}, {"id": "good-pet", "name": "굿앤굿우리펫보험", "items": [{"cat": "공통", "item": "고지의무", "q": "반려동물의 현재까지 질병사고로 인한 치료 등을 사실대로 알리지 않으면 향후 보험금 지급이 제한될 수 있는데요. 가입하실 때, '계약전 알릴의무 사항'에 대하여 정확히 확인하고 작성하셨습니까?", "a": "네"}, {"cat": "펫보험 의료비 담보", "item": "반려동물 의료비", "q": "반려동물(반려견,반려묘)의료비 담보를 중복으로 가입하는 경우 중복보상 된다고 설명 받으셨나요? 아니면, 실제손해액을 한도로 비례보상 된다고 설명 받으셨나요?", "a": "비례보상"}, {"cat": "펫보험 의료비 담보", "item": "자기부담금", "q": "반려동물(반려견,반려묘)의료비는 자기부담금을 차감한 후 지급된다는 설명 받으셨나요?", "a": "네"}, {"cat": "중복 가입 비례 보상", "item": "반려견 배상책임", "q": "반려견배상책임 담보는 중복가입시 보험금을 중복해서 받으실 수 있다고 설명 받으셨나요? 아니면 실제손해액을 한도로 비례보상 된다고 설명 받으셨나요?", "a": "비례보상"}, {"cat": "갱신형", "item": "보험료 변동", "q": "갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?", "a": "인상이나 인하될 수 있음"}, {"cat": "보장 기간 불일치 특약", "item": "특약별 보장기간", "q": "가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?", "a": "네"}]}, {"id": "double-cancer", "name": "두배받는암보험", "items": [{"cat": "질병", "item": "면책기간", "q": "암 관련 담보의 보장개시일은 가입 첫날부터 적용된다고 설명 받으셨나요? 아니면, 91일째부터 적용된다고 설명 받으셨나요?", "a": "91일째부터"}, {"cat": "암", "item": "재진단암 보장", "q": "재진단암 치료보험금은 ‘첫번째 암' 진단 확정되고 2년 경과 후, 약관에서 정한 '재진단암' 진단시 보험금이 지급된다는 설명 들으셨습니까?", "a": "네"}, {"cat": "암", "item": "감액기간", "q": "소액암, 유사암(갑상선암) 등의 암진단시 가입 후 \"일정기간\" 동안은 보험금의 50%만 지급됩니다, 이 기간이 얼마나 된다고 들으셨나요?", "a": "가입후 1년 이내"}, {"cat": "암", "item": "간접치료 보장", "q": "암의 직접치료가 아닌 후유증, 합병증 등을 치료할 경우 보장은 어떻게 된다고 설명 들으셨습니까?", "a": "보장되지 않음"}, {"cat": "갱신형", "item": "보험료 변동", "q": "갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?", "a": "인상이나 인하될 수 있음"}, {"cat": "보장 기간 불일치 특약", "item": "특약별 보장기간", "q": "가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?", "a": "네"}]}, {"id": "caredouble-cancer-dementia", "name": "케어더블암치매보험", "items": [{"cat": "암", "item": "면책기간", "q": "암 관련 담보의 보장개시일은 가입 첫날부터 적용된다고 설명 받으셨나요? 아니면, 91일째부터 적용된다고 설명 받으셨나요?", "a": "91일째 부터"}, {"cat": "암", "item": "재진단암 보장", "q": "재진단암 치료보험금은 ‘첫번째 암' 진단 확정되고 2년 경과 후, 약관에서 정한 '재진단암' 진단시 보험금이 지급된다는 설명 들으셨습니까?", "a": "네"}, {"cat": "암", "item": "감액기간", "q": "소액암, 유사암(갑상선암) 등의 암진단시 가입 후 \"일정기간\" 동안은 보험금의 50%만 지급됩니다, 이 기간이 얼마나 된다고 들으셨나요?", "a": "가입후 1년 이내"}, {"cat": "암", "item": "간접치료 보장", "q": "암의 직접치료가 아닌 후유증, 합병증 등을 치료할 경우 보장은 어떻게 된다고 설명 들으셨습니까?", "a": "보장되지 않음"}, {"cat": "치매", "item": "가입목적", "q": "가입하신 상품이 저축 또는 연금 목적의 상품이라고 설명 받으셨나요, 치매진단 등을 보장하는 보장성상품이라고 설명 받으셨나요?", "a": "보장성 상품"}, {"cat": "치매", "item": "보장대상", "q": "가입하신 치매진단비는 경도, 증등도, 중증치매척도검사 결과에 따라 보장된다는 설명 들으셨나요?", "a": "네"}, {"cat": "치매", "item": "대리청구인", "q": "대리청구인 지정제도(사전 지정 대리인을 통한 보험금 청구)에 대해 설명 들으셨습니까?", "a": "네"}, {"cat": "유병자", "item": "일반심사 비교 (간편심사)", "q": "가입하신 상품은 가입심사기준이 완화된 간편심사 상품으로 일반심사 상품보다 보험료가 저렴하다고 설명 받으셨나요, 아니면 비싸다고 설명 받으셨나요?", "a": "(보험료가) 비싸다고"}, {"cat": "갱신형", "item": "보험료 변동", "q": "갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?", "a": "인상이나 인하될 수 있음"}, {"cat": "보장 기간 불일치 특약", "item": "특약별 보장기간", "q": "가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?", "a": "네"}]}, {"id": "bright-smile-dental", "name": "밝게웃는얼굴치아보험", "items": [{"cat": "치아", "item": "보장 횟수 제한I", "q": "보철치료 중 틀니의 경우 연간 보상해 드리는 횟수에 제한이 없다고 들으셨나요, 아니면 제한이 있다고 들으셨나요?", "a": "연간 보상횟수에 제한있음 (틀니 연간1회)"}, {"cat": "치아", "item": "보장 횟수 제한II", "q": "보철치료 중 틀니, 임플란트의 경우 연간 보상해 드리는 횟수에 제한이 없다고 들으셨나요, 아니면 제한이 있다고 들으셨나요?", "a": "연간 보상횟수에 제한있음 (틀니 연간1회, 임플란트 연간3회)"}, {"cat": "치아", "item": "면책기간", "q": "치과질환으로 인한 보철치료는 최초 계약일로부터 90일째 되는 다음날부터 보장된다는 설명 들으셨나요?", "a": "네"}, {"cat": "치아", "item": "감액지급 기간", "q": "치과질환으로 인한 보철치료는 가입 후 2년동안에는 가입금액의 50%만 지급된다는 설명 받으셨나요?", "a": "네"}, {"cat": "치아", "item": "감액지급 기간II", "q": "치과질환으로 인한 보철치료는 가입 후 1년동안에는 가입금액의 50%만 지급된다는 설명 들으셨나요?", "a": "네"}, {"cat": "갱신형", "item": "보험료 변동", "q": "갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?", "a": "인상이나 인하될 수 있음"}, {"cat": "보장 기간 불일치 특약", "item": "특약별 보장기간", "q": "가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?", "a": "네"}]}, {"id": "good-child-dental", "name": "굿앤굿어린이치아보험", "items": [{"cat": "치아", "item": "보장 횟수 제한I", "q": "보철치료 중 틀니의 경우 연간 보상해 드리는 횟수에 제한이 없다고 들으셨나요, 아니면 제한이 있다고 들으셨나요?", "a": "연간 보상횟수에 제한있음 (틀니 연간1회)"}, {"cat": "치아", "item": "보장 횟수 제한II", "q": "보철치료 중 틀니, 임플란트의 경우 연간 보상해 드리는 횟수에 제한이 없다고 들으셨나요, 아니면 제한이 있다고 들으셨나요?", "a": "연간 보상횟수에 제한있음 (틀니 연간1회, 임플란트 연간3회)"}, {"cat": "치아", "item": "면책기간", "q": "치과질환으로 인한 보철치료는 최초 계약일로부터 90일째 되는 다음날부터 보장된다는 설명 들으셨나요?", "a": "네"}, {"cat": "치아", "item": "감액지급 기간", "q": "치과질환으로 인한 보철치료는 가입 후 2년동안에는 가입금액의 50%만 지급된다는 설명 받으셨나요?", "a": "네"}, {"cat": "치아", "item": "감액지급 기간II", "q": "치과질환으로 인한 보철치료는 가입 후 1년동안에는 가입금액의 50%만 지급된다는 설명 들으셨나요?", "a": "네"}, {"cat": "갱신형", "item": "보험료 변동", "q": "갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?", "a": "인상이나 인하될 수 있음"}, {"cat": "보장 기간 불일치 특약", "item": "특약별 보장기간", "q": "가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?", "a": "네"}]}, {"id": "pension-savings", "name": "연금/저축 (연금저축손해노후웰스보험,하이드림저축보험,리치웨이저축보험)", "items": [{"cat": "저축성", "item": "사업비 차감", "q": "납입하신 보험료가 모두 적립된다고 설명 들으셨나요, 아니면, 보험료 중에서 계약체결 및 관리비용 등을 제외한 금액이 적립된다고 설명 들으셨나요?", "a": "계약체결 비용 등이 제외된 금액 이 적립됨"}, {"cat": "저축성", "item": "원금도달 기간", "q": "현재 공시이율은 매달 변동되는데요. 현재 이율로 적용했을 때 원금소실이 안되는 유지기간에 대한 설명을 들으셨나요?", "a": "설명들었음"}, {"cat": "저축성", "item": "해약 환급금", "q": "보험계약을 중도해지 하여도 원금손실이 없다고 설명 받으셨나요, 아니면 환급금이 납입한 보험료 보다 적을 수 있다고 설명 받으셨나요?", "a": "중도해지 시 원금손실 이 발생 될 수 있음"}, {"cat": "연금", "item": "가입목적", "q": "가입하신 상품은 은행의 예금, 적금처럼 목돈마련을 목적으로 가입하는 단기 저축성 상품으로 설명 받으셨나요? 아니면, 노후생활자금 마련을 위한 연금보험으로 설명 받으셨나요?", "a": "연금보험"}, {"cat": "연금", "item": "지급액 변동", "q": "가입하신 상품의 연금수령액은 향후 이율이나 운용수익, 납입기간등에 따라 변동 없다고 설명 들으셨나요? 아니면 변동 될 수 있다고 설명 들으셨나요?", "a": "연금지급액 이 변동될 수 있음"}, {"cat": "연금", "item": "세액공제", "q": "가입하신 연금저축은 연말정산시 세액공제 혜택이 있으나, 중도 해지시에는 소득세가 소급과세 된다는 설명을 들으셨나요?", "a": "예"}]}];
+
+const STORAGE_KEY = 'gangseo_wanpan_recent_v2';
+let currentProductTitle = '';
+let currentCommonTitle = '계약자 공통';
+
+// Hangul Chosung Helper
+const CHOSUNG_LIST = ['ㄱ','ㄲ','ㄴ','ㄷ','ㄸ','ㄹ','ㅁ','ㅂ','ㅃ','ㅅ','ㅆ','ㅇ','ㅈ','ㅉ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'];
+function getChosung(str) {
+  let result = '';
+  for (let i = 0; i < str.length; i++) {
+    const code = str.charCodeAt(i) - 44032;
+    if (code >= 0 && code <= 11171) {
+      result += CHOSUNG_LIST[Math.floor(code / 588)];
+    } else {
+      result += str.charAt(i);
+    }
+  }
+  return result;
+}
+
+function matchKoreanSearch(target, query) {
+  if (!query) return true;
+  const q = query.trim().toLowerCase().replace(/\s+/g, '');
+  const t = target.toLowerCase().replace(/\s+/g, '');
+  if (t.includes(q)) return true;
+  const tCho = getChosung(t);
+  return tCho.includes(q);
+}
+
+// Recent Products Storage
+function getRecentIds() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (Array.isArray(saved)) return saved;
+  } catch (e) {}
+  return ['perfect-plus', 'simple-31010', 'senior-silson'];
+}
+
+function saveRecentId(id) {
+  let list = getRecentIds().filter(item => item !== id);
+  list.unshift(id);
+  list = list.slice(0, 5);
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+}
+
+function removeRecentId(e, id) {
+  e.stopPropagation();
+  const list = getRecentIds().filter(item => item !== id);
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+  renderHomeRecent();
+}
+
+// View Switching
+function switchView(viewId) {
+  ['view-home', 'view-products', 'view-detail', 'view-common', 'view-search'].forEach(id => {
+    document.getElementById(id).classList.add('hidden');
+  });
+  document.getElementById(viewId).classList.remove('hidden');
+  window.scrollTo(0, 0);
+}
+
+function goHome() {
+  renderHomeRecent();
+  switchView('view-home');
+}
+
+function renderHomeRecent() {
+  const container = document.getElementById('home-recent-list');
+  const ids = getRecentIds();
+  const items = ids.map(id => PRODUCTS_DATA.find(p => p.id === id)).filter(Boolean);
+
+  if (items.length === 0) {
+    container.innerHTML = '<div class="recent-empty">최근 확인한 상품이 없습니다.</div>';
+    return;
+  }
+
+  container.innerHTML = items.map(p => `
+    <div class="recent-item" onclick="openProductDetail('${p.id}')">
+      <span class="recent-item-name">${p.name}</span>
+      <div class="recent-item-actions">
+        <span>›</span>
+        <button class="recent-del-btn" onclick="removeRecentId(event, '${p.id}')" title="삭제">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openProductList() {
+  renderProductList();
+  switchView('view-products');
+}
+
+function renderProductList() {
+  const query = document.getElementById('product-filter-input').value;
+  const filtered = PRODUCTS_DATA.filter(p => matchKoreanSearch(p.name, query));
+
+  document.getElementById('product-count-label').textContent = `전체 ${filtered.length}개`;
+
+  const recentIds = getRecentIds();
+  const recentProds = recentIds.map(id => PRODUCTS_DATA.find(p => p.id === id)).filter(Boolean);
+  const recentSec = document.getElementById('list-recent-section');
+  const chipsWrap = document.getElementById('list-recent-chips');
+
+  if (recentProds.length > 0 && !query.trim()) {
+    recentSec.classList.remove('hidden');
+    chipsWrap.innerHTML = recentProds.map(p => `
+      <button class="recent-chip" onclick="openProductDetail('${p.id}')">${p.name}</button>
+    `).join('');
+  } else {
+    recentSec.classList.add('hidden');
+  }
+
+  const listContainer = document.getElementById('product-list-container');
+  listContainer.innerHTML = filtered.map(p => `
+    <div class="product-row" onclick="openProductDetail('${p.id}')">
+      <div class="product-row-left">
+        <span class="prod-badge">상품</span>
+        <span class="prod-name">${p.name}</span>
+      </div>
+      <span class="chevron-right">›</span>
+    </div>
+  `).join('');
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function copyRowText(title, item, q, a) {
+  const msg = `[${title} - ${item}]\nQ. ${q}\n▶ 답변: ${a}`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(msg).then(() => showToast(`'${item}' 문구가 복사되었습니다.`)).catch(() => {});
+  }
+}
+
+// Build 4-column table with rowspan merging
+function buildMergedRowsHtml(items, title) {
+  let html = '';
+  let i = 0;
+  while (i < items.length) {
+    let span = 1;
+    while (i + span < items.length && items[i + span].cat === items[i].cat) {
+      span++;
+    }
+    for (let j = 0; j < span; j++) {
+      const row = items[i + j];
+      html += '<tr>';
+      if (j === 0) {
+        html += `<td class="col-cat" rowspan="${span}">${escapeHtml(row.cat)}</td>`;
+      }
+      html += `<td class="col-item">${escapeHtml(row.item)}</td>`;
+      html += `<td class="col-q" data-title="${escapeHtml(title)}" data-item="${escapeHtml(row.item)}" data-q="${escapeHtml(row.q)}" data-a="${escapeHtml(row.a)}" onclick="copyRowText(this.dataset.title, this.dataset.item, this.dataset.q, this.dataset.a)">${escapeHtml(row.q)}</td>`;
+      html += `<td class="col-a">${escapeHtml(row.a)}</td>`;
+      html += '</tr>';
+    }
+    i += span;
+  }
+  return html;
+}
+
+function openProductDetail(productId) {
+  const prod = PRODUCTS_DATA.find(p => p.id === productId);
+  if (!prod) return;
+
+  saveRecentId(productId);
+  currentProductTitle = prod.name;
+  document.getElementById('detail-product-title').textContent = prod.name;
+  document.getElementById('detail-table-body').innerHTML = buildMergedRowsHtml(prod.items, prod.name);
+  switchView('view-detail');
+}
+
+function openCommonGuide(type) {
+  const data = COMMON_DATA[type];
+  currentCommonTitle = data.title;
+  document.getElementById('tab-contractor').classList.toggle('active', type === 'contractor');
+  document.getElementById('tab-insured').classList.toggle('active', type === 'insured');
+  document.getElementById('common-guide-title').textContent = data.title;
+  document.getElementById('common-table-body').innerHTML = buildMergedRowsHtml(data.items, data.title);
+  switchView('view-common');
+}
+
+// Global Search
+function runGlobalSearch() {
+  const q = document.getElementById('home-search-input').value.trim();
+  document.getElementById('result-search-input').value = q;
+  renderGlobalSearch(q);
+  switchView('view-search');
+}
+
+function renderGlobalSearch(query) {
+  const q = query.trim();
+  const container = document.getElementById('search-results-container');
+  const countLabel = document.getElementById('search-count-label');
+
+  if (!q) {
+    countLabel.textContent = '검색어를 입력해 주세요.';
+    container.innerHTML = '';
+    return;
+  }
+
+  const results = [];
+
+  ['contractor', 'insured'].forEach(key => {
+    const sec = COMMON_DATA[key];
+    sec.items.forEach(it => {
+      if (matchKoreanSearch(sec.title, q) || matchKoreanSearch(it.cat, q) || matchKoreanSearch(it.item, q) || it.q.includes(q) || it.a.includes(q)) {
+        results.push({
+          sourceType: 'common',
+          sourceId: key,
+          sourceName: `공통 안내 · ${sec.title}`,
+          cat: it.cat,
+          item: it.item,
+          q: it.q,
+          a: it.a
+        });
+      }
+    });
+  });
+
+  PRODUCTS_DATA.forEach(prod => {
+    prod.items.forEach(it => {
+      if (matchKoreanSearch(prod.name, q) || matchKoreanSearch(it.cat, q) || matchKoreanSearch(it.item, q) || it.q.includes(q) || it.a.includes(q)) {
+        results.push({
+          sourceType: 'product',
+          sourceId: prod.id,
+          sourceName: prod.name,
+          cat: it.cat,
+          item: it.item,
+          q: it.q,
+          a: it.a
+        });
+      }
+    });
+  });
+
+  countLabel.textContent = `검색 결과 ${results.length}건`;
+
+  if (results.length === 0) {
+    container.innerHTML = '<div class="recent-list"><div class="recent-empty">일치하는 상품 또는 질문항목이 없습니다.</div></div>';
+    return;
+  }
+
+  container.innerHTML = results.map(r => `
+    <div class="search-result-card" onclick="${r.sourceType === 'product' ? `openProductDetail('${r.sourceId}')` : `openCommonGuide('${r.sourceId}')`}">
+      <div class="sr-top">
+        <span class="sr-prod">${escapeHtml(r.sourceName)}</span>
+        <span class="sr-cat">${escapeHtml(r.cat)}</span>
+      </div>
+      <div class="sr-item-title">${escapeHtml(r.item)}</div>
+      <div class="sr-q">${escapeHtml(r.q)}</div>
+      <span class="sr-a">답변: ${escapeHtml(r.a)}</span>
+    </div>
+  `).join('');
+}
+
+// Save as PNG Image
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+async function saveAsImage(elementId, title) {
+  const el = document.getElementById(elementId);
+  if (!el || typeof html2canvas === 'undefined') {
+    showToast('이미지 생성 도구를 불러오는 중입니다.');
+    return;
+  }
+  showToast('이미지를 생성하고 있습니다...');
+  try {
+    const canvas = await html2canvas(el, {
+      scale: 2,
+      backgroundColor: '#F7F6F2',
+      useCORS: true
+    });
+    const link = document.createElement('a');
+    link.download = `강서지점_완판노트_${title}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    showToast('이미지가 저장되었습니다.');
+  } catch (err) {
+    showToast('이미지 저장 중 오류가 발생했습니다.');
+  }
+}
+
+// Init
+document.addEventListener('DOMContentLoaded', () => {
+  renderHomeRecent();
+});
+renderHomeRecent();
+</script>
+</body>
+</html>
