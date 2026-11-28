@@ -1,0 +1,890 @@
+<!-- ... existing code ... -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>완판노트 - 현대해상 강서지점</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- html2canvas for crisp table image export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <!-- Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            cream: {
+              bg: '#F7F6F2',
+              border: '#EAE7DF',
+              tip: '#EFECE6',
+              wave: '#EDEAE2',
+            },
+            forest: {
+              DEFAULT: '#1E4D3B',
+              dark: '#153528',
+              light: '#EDF3EE',
+              tint: '#F3F5F2',
+              border: '#D3E2D7',
+            },
+            terracotta: {
+              DEFAULT: '#C86D44',
+              light: '#F7EFE7',
+              border: '#E6D5C4',
+            },
+            answer: {
+              yellow: '#FFF200',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #EFECE6;
+      color: #1F2937;
+      margin: 0;
+      padding: 0;
+      word-break: keep-all;
+    }
+    /* Mobile-first centered frame */
+    .app-shell {
+      max-width: 540px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: #F7F6F2;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 32px rgba(21, 53, 40, 0.08);
+      position: relative;
+    }
+    .card-product-nav {
+      background: linear-gradient(145deg, #EFF3EE 0%, #E5ECE5 100%);
+      border: 1px solid #D3E2D7;
+    }
+    .card-common-nav {
+      background: linear-gradient(145deg, #F7EFE9 0%, #F2E5DC 100%);
+      border: 1px solid #E6D5C4;
+    }
+    .wanpan-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: 13px;
+      line-height: 1.48;
+    }
+    .wanpan-table th {
+      background-color: #1E4D3B;
+      color: #FFFFFF;
+      font-weight: 700;
+      padding: 11px 2px;
+      text-align: center;
+      border: 1px solid #1E4D3B;
+      font-size: 12.5px;
+      letter-spacing: -0.4px;
+    }
+    .wanpan-table td {
+      border: 1px solid #E2E7E4;
+      padding: 11px 2px;
+      vertical-align: middle;
+    }
+    .wanpan-table td.col-category {
+      background-color: #F3F5F2;
+      color: #1E3A2F;
+      font-weight: 400;
+      text-align: center;
+      font-size: 12.5px;
+      line-height: 1.35;
+      padding: 11px 2px;
+      letter-spacing: -0.5px;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .wanpan-table td.col-topic {
+      background-color: #FFFFFF;
+      color: #1F2937;
+      font-weight: 400;
+      text-align: center;
+      font-size: 12.5px;
+      line-height: 1.38;
+      padding: 11px 2px;
+      letter-spacing: -0.5px;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .wanpan-table td.col-question {
+      background-color: #FFFFFF;
+      color: #1F2937;
+      font-weight: 700;
+      text-align: left;
+      padding: 11px 7px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .wanpan-table td.col-answer {
+      background-color: #FFF200;
+      color: #FF0000;
+      font-weight: 700;
+      text-align: center;
+      font-size: 12.5px;
+      line-height: 1.35;
+      padding: 11px 2px;
+      letter-spacing: -0.5px;
+      border-color: #E6DA00;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+<!-- ... existing code ... -->
+    <!-- ==================== PERSISTENT TOP HEADER ==================== -->
+    <header class="sticky top-0 z-40 bg-[#F7F6F2]/95 backdrop-blur-xs border-b border-[#EAE7DF] px-4 py-3 flex items-center justify-between">
+      <!-- Left: Logo Box + '완판노트' -->
+      <button onclick="navigateTo('home')" class="flex items-center gap-2.5 cursor-pointer group focus:outline-none">
+        <div class="w-9 h-9 rounded-xl bg-[#1E4D3B] flex items-center justify-center relative shadow-xs group-active:scale-95 transition-transform">
+          <!-- White Document Icon -->
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h4m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h7l5 5v11a2 2 0 01-2 2z" />
+          </svg>
+          <!-- Small Orange Plus Badge -->
+          <span class="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-[#C86D44] text-white text-[10px] font-extrabold flex items-center justify-center leading-none shadow-xs">+</span>
+        </div>
+        <span class="text-[20px] font-extrabold tracking-tight text-[#1E4D3B]">완판노트</span>
+      </button>
+
+      <!-- Right: 인콜 (1577-3223) -->
+      <a href="tel:1577-3223" onclick="copyPhoneFallback(event)"
+        class="text-[15px] font-extrabold text-[#1F2937] hover:text-[#1E4D3B] tracking-tight transition-colors">
+        인콜 (1577-3223)
+      </a>
+    </header>
+<!-- ... existing code ... -->
+        <!-- Card 1: 상품별 안내 -->
+        <div onclick="navigateTo('products')"
+          class="card-product-nav rounded-2xl p-5 relative overflow-hidden cursor-pointer active:scale-[0.99] transition-transform shadow-2xs">
+          <div class="flex items-center justify-between relative z-10">
+            <div class="flex items-center gap-3">
+              <div class="w-[42px] h-[42px] rounded-full bg-white flex items-center justify-center shadow-2xs shrink-0">
+                <svg class="w-5 h-5 text-[#1E4D3B]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+              </div>
+              <h2 class="text-[20.5px] font-extrabold text-[#1F2937]">상품별 안내</h2>
+            </div>
+            <span class="text-[14.5px] font-bold text-[#1E4D3B] flex items-center gap-1 shrink-0">
+              바로가기 <span>→</span>
+            </span>
+          </div>
+          <div class="mt-3 relative z-10">
+            <p class="text-[15px] text-gray-600">상품별 완판 질문과 답변을 확인하세요.</p>
+          </div>
+          <!-- Translucent Open-Book Watermark -->
+          <svg class="w-24 h-24 text-[#1E4D3B]/[0.05] absolute -bottom-2 right-3 pointer-events-none" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+
+        <!-- Card 2: 공통 안내 -->
+        <div onclick="openCommon('contractor')"
+          class="card-common-nav rounded-2xl p-5 relative overflow-hidden cursor-pointer active:scale-[0.99] transition-transform shadow-2xs">
+          <div class="flex items-center justify-between relative z-10">
+            <div class="flex items-center gap-3">
+              <div class="w-[42px] h-[42px] rounded-full bg-white flex items-center justify-center shadow-2xs shrink-0">
+                <svg class="w-5 h-5 text-[#C86D44]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                </svg>
+              </div>
+              <h2 class="text-[20.5px] font-extrabold text-[#1F2937]">공통 안내</h2>
+            </div>
+            <span class="text-[14.5px] font-bold text-[#C86D44] flex items-center gap-1 shrink-0">
+              바로가기 <span>→</span>
+            </span>
+          </div>
+          <div class="mt-3 relative z-10">
+            <p class="text-[15px] text-gray-600">계약자·피보험자 공통 질문을 확인하세요.</p>
+          </div>
+          <!-- Translucent Shield Watermark -->
+          <svg class="w-24 h-24 text-[#C86D44]/[0.06] absolute -bottom-2 right-3 pointer-events-none" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm-1.06 13.54L7.4 12l1.41-1.41 2.12 2.12 4.24-4.24 1.41 1.41-5.64 5.66z" />
+          </svg>
+        </div>
+<!-- ... existing code ... -->
+      <!-- ==================== SCREEN 3: PRODUCT DETAIL TABLE VIEW ==================== -->
+      <section id="view-detail" class="hidden space-y-3.5 view-animate">
+        <!-- Top Action Row: Back Link + 이미지 저장 Button -->
+        <div class="flex items-center justify-between gap-2">
+          <button id="detail-top-back" onclick="goBackFromDetail()"
+            class="inline-flex items-center gap-2 text-[18.5px] font-extrabold text-[#1E4D3B] hover:opacity-80 cursor-pointer py-1">
+            <span class="text-[20px]">‹</span>
+            <span id="detail-back-label">상품별 안내</span>
+          </button>
+
+          <button onclick="downloadDetailImage('capture-area', currentDetailId)"
+            class="inline-flex items-center gap-1.5 bg-white hover:bg-gray-50 active:scale-95 text-[#1F2937] text-[14.5px] font-bold px-3.5 py-2 rounded-full border border-[#DCD9D0] shadow-2xs transition-all cursor-pointer">
+            <svg class="w-4 h-4 text-[#1E4D3B]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>이미지 저장</span>
+          </button>
+        </div>
+
+        <!-- Capture Target Wrapper for html2canvas -->
+        <div id="capture-area" class="bg-[#F7F6F2] pt-1 pb-2">
+          <!-- Title & Optional Subtitle -->
+          <div class="mb-3 px-0.5">
+            <h1 id="detail-title" class="text-[21.5px] font-extrabold text-[#1F2937] tracking-tight">퍼펙트플러스종합보험</h1>
+            <p id="detail-subtitle" class="hidden text-[13.5px] text-gray-600 mt-1 leading-snug"></p>
+          </div>
+
+          <!-- 4-Column Table Container -->
+          <div class="rounded-xl overflow-hidden border border-[#D6DDD9] shadow-xs bg-white">
+            <table class="wanpan-table">
+              <colgroup>
+                <col style="width: 11%;">
+                <col style="width: 14.5%;">
+                <col style="width: 60%;">
+                <col style="width: 14.5%;">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th style="width: 11%;">구분</th>
+                  <th style="width: 14.5%;">질문항목</th>
+                  <th style="width: 60%;">질문내용</th>
+                  <th style="width: 14.5%;">답변</th>
+                </tr>
+              </thead>
+              <tbody id="detail-table-body">
+                <!-- Rendered dynamically with rowspan merging -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Bottom Back Link -->
+        <div class="pt-2">
+          <button id="detail-bottom-back" onclick="goBackFromDetail()"
+            class="inline-flex items-center gap-2 text-[18.5px] font-extrabold text-[#1E4D3B] hover:opacity-80 cursor-pointer py-1">
+            <span class="text-[20px]">‹</span>
+            <span id="detail-bottom-back-label">상품별 안내</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 4: COMMON GUIDE VIEW ==================== -->
+      <section id="view-common" class="hidden space-y-3.5 view-animate">
+        <!-- Top Action Row: Back Link + 이미지 저장 Button -->
+        <div class="flex items-center justify-between gap-2">
+          <button onclick="navigateTo('home')"
+            class="inline-flex items-center gap-2 text-[18.5px] font-extrabold text-[#1E4D3B] hover:opacity-80 cursor-pointer py-1">
+            <span class="text-[20px]">‹</span>
+            <span>공통 안내</span>
+          </button>
+
+          <button onclick="downloadDetailImage('capture-common-area', currentCommonId)"
+            class="inline-flex items-center gap-1.5 bg-white hover:bg-gray-50 active:scale-95 text-[#1F2937] text-[14.5px] font-bold px-3.5 py-2 rounded-full border border-[#DCD9D0] shadow-2xs transition-all cursor-pointer">
+            <svg class="w-4 h-4 text-[#1E4D3B]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>이미지 저장</span>
+          </button>
+        </div>
+
+        <!-- Common Toggle Pills -->
+        <div class="bg-[#EAE7DF] p-1 rounded-xl flex gap-1">
+          <button id="toggle-contractor" onclick="openCommon('contractor')"
+            class="flex-1 py-2 rounded-lg text-[15.5px] font-extrabold bg-[#1E4D3B] text-white shadow-2xs transition-all cursor-pointer">
+            계약자 공통 (9)
+          </button>
+          <button id="toggle-insured" onclick="openCommon('insured')"
+            class="flex-1 py-2 rounded-lg text-[15.5px] font-extrabold text-gray-600 hover:text-gray-900 transition-all cursor-pointer">
+            피보험자 (3)
+          </button>
+        </div>
+
+        <!-- Capture Target Wrapper for html2canvas -->
+        <div id="capture-common-area" class="bg-[#F7F6F2] pt-1 pb-2">
+          <div class="mb-3 px-0.5">
+            <h1 id="common-title" class="text-[21.5px] font-extrabold text-[#1F2937] tracking-tight">계약자 공통</h1>
+          </div>
+
+          <div class="rounded-xl overflow-hidden border border-[#D6DDD9] shadow-xs bg-white">
+            <table class="wanpan-table">
+              <colgroup>
+                <col style="width: 11%;">
+                <col style="width: 14.5%;">
+                <col style="width: 60%;">
+                <col style="width: 14.5%;">
+              </colgroup>
+              <thead>
+                <tr>
+                  <th style="width: 11%;">구분</th>
+                  <th style="width: 14.5%;">질문항목</th>
+                  <th style="width: 60%;">질문내용</th>
+                  <th style="width: 14.5%;">답변</th>
+                </tr>
+              </thead>
+              <tbody id="common-table-body">
+                <!-- Rendered dynamically with rowspan merging -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Bottom Back Link -->
+        <div class="pt-2">
+          <button onclick="navigateTo('home')"
+            class="inline-flex items-center gap-2 text-[18.5px] font-extrabold text-[#1E4D3B] hover:opacity-80 cursor-pointer py-1">
+            <span class="text-[20px]">‹</span>
+            <span>홈으로</span>
+          </button>
+        </div>
+      </section>
+
+    </main>
+<!-- ... existing code ... -->
+    // =========================================================================
+    // 1. ALL 23 SHEETS VERBATIM DATA FROM '강서지점_완판노트'
+    // =========================================================================
+    const COMMON_DATA = {
+      contractor: {
+        id: 'common_contractor',
+        type: 'common',
+        title: '계약자 공통',
+        subtitle: '계약자 공통 완전판매 모니터링 질문 (인콜 1577-3223)',
+        items: [
+          { category: '공통', topic: '모집자일치', question: '고객님께서는 현대해상 00지점 소속의 000플래너로부터 보험을 가입하셨는데요 맞으십니까?', answer: '네' },
+          { category: '공통', topic: '자필서명', question: "계약하실 때 계약자 OOO님께서 '청약서류'에 서면이나 전자적인(모바일/홈페이지/태블릿)방식으로 직접 서명하셨습니까?", answer: '네' },
+          { category: '공통', topic: '청약서, 상품설명서, 약관 교부 및 중요사항 설명', question: '모집자는 고객님께 (금소법 등)관련법령에 따라 상품의 중요사항을 설명해야 하고, (관련)설명서도 제공해야 하며, 설명내용을 이해했다는 사실을 확인 받아야 합니다. 청약서 부본, (보험)약관, 상품설명서를 받으시고, 모집자로부터 약관의 중요한 내용을 충분히 설명 받으셨나요?', answer: '네' },
+          { category: '공통', topic: '품질보증해지', question: '혹시라도 앞서 말씀드린 사항 중 한가지라도 제대로 이행되지 않은 경우 3개월 안에 계약취소를 요청하실 수 있는데 알고 계십니까?', answer: '네' },
+          { category: '공통', topic: '청약철회권', question: '청약철회는 보험증권을 받은 날부터 15일, 청약일부터 30일 이내에 가능합니다. 청약철회 시 3일 이내에 보험료를 돌려드리는데, 해당 내용을 설명 받으셨나요?', answer: '네' },
+          { category: '공통', topic: '고지의무', question: "직업, 건강상태 등 '계약전 알릴의무 사항'을 제대로 알리지 않으면, 향후 보험금 지급이 제한될 수 있는데요. 고객님께서 해당 내용을 정확히 확인하고 작성하셨습니까?", answer: '네' },
+          { category: '공통', topic: '청구권 소멸시효', question: '보험금 지급 청구권, 보험료 반환 청구권은 3년 이내에 행사 해야 합니다. 3년 초과 시 소멸 시효 완성으로 보험금 또는 보험료를 받을 수 없다는 설명 들으셨나요?', answer: '네' },
+          { category: '해약환급금 (보장성)', topic: '해약환급금미지급형 外', question: '중도해지 및 만기 시 환급금이 납입한 보험료보다 적거나 없을 수 있다는 설명 들으셨나요?', answer: '네' },
+          { category: '해약환급금 (보장성)', topic: '해약환급금미지급형', question: '보험료 납입기간 중 중도해지시 해약환급금이 지급되지 않는다는 설명을 들으셨나요?', answer: '네' }
+        ]
+      },
+      insured: {
+        id: 'common_insured',
+        type: 'common',
+        title: '피보험자',
+        subtitle: '계약자와 피보험자가 다른 경우 필수 확인 (인콜 1577-3223)',
+        items: [
+          { category: '피보험자', topic: '본인확인', question: '지금부터 진행하는 내용은 고객님의 권리보호를 위해 녹음 됩니다. 답변 하시는 내용은 향후 민원발생시 중요한 근거자료로 활용 되오니 정확한 답변 부탁 드리겠습니다. [피보험자 성함] 고객님 맞으십니까?', answer: '네' },
+          { category: '피보험자', topic: '자필서명', question: '계약자와 피보험자가 다른 계약의 경우, 피보험자이신 000님의 계약체결에 대한 동의가 반드시 필요합니다. 자필서명이 정확하게 이루어지지 않은 경우 무효계약으로 고객님께서 불이익을 보실 수 있습니다. 고객님께서 청약서에 서면이나 지문인증 방식으로 직접 서명하셨습니까?', answer: '네' },
+          { category: '피보험자', topic: '계약 전 알릴의무 (고지의무)', question: '직업, 건강상태 등 계약전 알릴의무 사항을 제대로 알리지 않으면 향후 보험금 지급이 제한될 수 있는데요. 고객님께서 해당 내용을 정확히 확인하고 작성 하셨습니까?', answer: '네' }
+        ]
+      }
+    };
+
+    const PRODUCTS_DATA = {
+      perfect_plus: {
+        id: 'perfect_plus',
+        type: 'product',
+        title: '퍼펙트플러스종합보험',
+        items: [
+          { category: '수술 담보', topic: '수술급여 차등지급', question: '수술비 담보를 가입하셨는데요, 이 담보의 수술급여금은 수술 종류에 따라 다르게 지급된다는 설명 들으셨나요?', answer: '네' },
+          { category: '암', topic: '면책기간', question: '암 관련 담보의 보장개시일은 가입 첫날부터 적용된다고 설명 받으셨나요? 아니면, 91일째부터 적용된다고 설명 받으셨나요?', answer: '91일째 부터' },
+          { category: '암', topic: '재진단암 보장', question: "재진단암 치료보험금은 ‘첫번째 암' 진단 확정되고 2년 경과 후, 약관에서 정한 '재진단암' 진단시 보험금이 지급된다는 설명 들으셨습니까?", answer: '네' },
+          { category: '암', topic: '감액기간', question: '소액암, 유사암(갑상선암) 등의 암진단시 가입 후 "일정기간" 동안은 보험금의 50%만 지급됩니다, 이 기간이 얼마나 된다고 들으셨나요?', answer: '가입후 1년 이내' },
+          { category: '암', topic: '간접치료 보장', question: '암의 직접치료가 아닌 후유증, 합병증 등을 치료할 경우 보장은 어떻게 된다고 설명 들으셨습니까?', answer: '보장되지 않음' },
+          { category: '중복 가입 비례 보상', topic: '벌금', question: '화재벌금 또는 과실치사상벌금 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?', answer: '비례보상' },
+          { category: '중복 가입 비례 보상', topic: '일상생활 배상책임', question: '일상생활배상책임 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?', answer: '비례보상' },
+          { category: '중복 가입 비례 보상', topic: '법률비용', question: '법률비용 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?', answer: '비례보상' },
+          { category: '갱신형', topic: '보험료 변동', question: '갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?', answer: '인상이나 인하될 수 있음' },
+          { category: '보장 기간 불일치 특약', topic: '특약별 보장기간', question: '가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?', answer: '네' }
+        ]
+      },
+      simple_31010: {
+        id: 'simple_31010',
+        type: 'product',
+        title: '간편한3.10.10건강보험',
+        items: [
+          { category: '유병자', topic: '일반심사 비교 (간편심사)', question: '가입하신 상품은 가입심사기준이 완화된 간편심사 상품으로 일반심사 상품보다 보험료가 저렴하다고 설명 받으셨나요, 아니면 비싸다고 설명 받으셨나요?', answer: '(보험료가) 비싸다고' },
+          { category: '수술담보', topic: '수술급여 차등지급', question: '수술비 담보를 가입하셨는데요, 이 담보의 수술급여금은 수술 종류에 따라 다르게 지급된다는 설명 들으셨나요?', answer: '네' },
+          { category: '암', topic: '면책기간', question: '암 관련 담보의 보장개시일은 가입 첫날부터 적용된다고 설명 받으셨나요? 아니면, 91일째부터 적용된다고 설명 받으셨나요?', answer: '91일째 부터' },
+          { category: '암', topic: '재진단암 보장', question: "재진단암 치료보험금은 ‘첫번째 암' 진단 확정되고 2년 경과 후, 약관에서 정한 '재진단암' 진단시 보험금이 지급된다는 설명 들으셨습니까?", answer: '네' },
+          { category: '암', topic: '감액기간', question: '소액암, 유사암(갑상선암) 등의 암진단시 가입 후 "일정기간" 동안은 보험금의 50%만 지급됩니다, 이 기간이 얼마나 된다고 들으셨나요?', answer: '가입후 1년 이내' },
+          { category: '암', topic: '간접치료 보장', question: '암의 직접치료가 아닌 후유증, 합병증 등을 치료할 경우 보장은 어떻게 된다고 설명 들으셨습니까?', answer: '보장되지 않음' },
+          { category: '갱신형', topic: '보험료 변동', question: '갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?', answer: '인상이나 인하될 수 있음' },
+          { category: '보장 기간 불일치 특약', topic: '특약별 보장기간', question: '가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?', answer: '네' },
+          { category: '중복 가입 비례 보상', topic: '일상생활 배상책임', question: '일상생활배상책임 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?', answer: '비례보상' }
+        ]
+      },
+      naemam_n: {
+        id: 'naemam_n',
+        type: 'product',
+        title: '내맘엔(N)맞춤간편건강보험',
+        items: [
+          { category: '유병자', topic: '일반심사 비교 (간편심사)', question: '가입하신 상품은 가입심사기준이 완화된 간편심사 상품으로 일반심사 상품보다 보험료가 저렴하다고 설명 받으셨나요, 아니면 비싸다고 설명 받으셨나요?', answer: '(보험료가) 비싸다고' },
+          { category: '수술담보', topic: '수술급여 차등지급', question: '수술비 담보를 가입하셨는데요, 이 담보의 수술급여금은 수술 종류에 따라 다르게 지급된다는 설명 들으셨나요?', answer: '네' },
+          { category: '암', topic: '면책기간', question: '암 관련 담보의 보장개시일은 가입 첫날부터 적용된다고 설명 받으셨나요? 아니면, 91일째부터 적용된다고 설명 받으셨나요?', answer: '91일째 부터' },
+          { category: '암', topic: '재진단암 보장', question: "재진단암 치료보험금은 ‘첫번째 암' 진단 확정되고 2년 경과 후, 약관에서 정한 '재진단암' 진단시 보험금이 지급된다는 설명 들으셨습니까?", answer: '네' },
+          { category: '암', topic: '감액기간', question: '소액암, 유사암(갑상선암) 등의 암진단시 가입 후 "일정기간" 동안은 보험금의 50%만 지급됩니다, 이 기간이 얼마나 된다고 들으셨나요?', answer: '가입후 1년 이내' },
+          { category: '암', topic: '간접치료 보장', question: '암의 직접치료가 아닌 후유증, 합병증 등을 치료할 경우 보장은 어떻게 된다고 설명 들으셨습니까?', answer: '보장되지 않음' },
+          { category: '갱신형', topic: '보험료 변동', question: '갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?', answer: '인상이나 인하될 수 있음' },
+          { category: '보장 기간 불일치 특약', topic: '특약별 보장기간', question: '가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?', answer: '네' },
+          { category: '중복 가입 비례 보상', topic: '일상생활 배상책임', question: '일상생활배상책임 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?', answer: '비례보상' }
+        ]
+      },
+      naesalm_3n: {
+        id: 'naesalm_3n',
+        type: 'product',
+        title: '내삶엔(3N)맞춤간편건강보험',
+        items: [
+          { category: '유병자', topic: '일반심사 비교 (간편심사)', question: '가입하신 상품은 가입심사기준이 완화된 간편심사 상품으로 일반심사 상품보다 보험료가 저렴하다고 설명 받으셨나요, 아니면 비싸다고 설명 받으셨나요?', answer: '(보험료가) 비싸다고' },
+          { category: '수술담보', topic: '수술급여 차등지급', question: '수술비 담보를 가입하셨는데요, 이 담보의 수술급여금은 수술 종류에 따라 다르게 지급된다는 설명 들으셨나요?', answer: '네' },
+          { category: '암', topic: '면책기간', question: '암 관련 담보의 보장개시일은 가입 첫날부터 적용된다고 설명 받으셨나요? 아니면, 91일째부터 적용된다고 설명 받으셨나요?', answer: '91일째 부터' },
+          { category: '암', topic: '재진단암 보장', question: "재진단암 치료보험금은 ‘첫번째 암' 진단 확정되고 2년 경과 후, 약관에서 정한 '재진단암' 진단시 보험금이 지급된다는 설명 들으셨습니까?", answer: '네' },
+          { category: '암', topic: '감액기간', question: '소액암, 유사암(갑상선암) 등의 암진단시 가입 후 "일정기간" 동안은 보험금의 50%만 지급됩니다, 이 기간이 얼마나 된다고 들으셨나요?', answer: '가입후 1년 이내' },
+          { category: '암', topic: '간접치료 보장', question: '암의 직접치료가 아닌 후유증, 합병증 등을 치료할 경우 보장은 어떻게 된다고 설명 들으셨습니까?', answer: '보장되지 않음' },
+          { category: '갱신형', topic: '보험료 변동', question: '갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?', answer: '인상이나 인하될 수 있음' },
+          { category: '보장 기간 불일치 특약', topic: '특약별 보장기간', question: '가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?', answer: '네' },
+          { category: '중복 가입 비례 보상', topic: '일상생활 배상책임', question: '일상생활배상책임 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?', answer: '비례보상' }
+        ]
+      },
+      newhicar_driver: {
+        id: 'newhicar_driver',
+        type: 'product',
+        title: '뉴하이카운전자·바이크보험',
+        items: [
+          { category: '수술 담보', topic: '수술급여 차등지급', question: '수술비 담보를 가입하셨는데요, 이 담보의 수술급여금은 수술 종류에 따라 다르게 지급된다는 설명 들으셨나요?', answer: '네' },
+          { category: '중복 가입 비례 보상', topic: '벌금', question: '화재벌금 또는 과실치사상벌금 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?', answer: '비례보상' },
+          { category: '중복 가입 비례 보상', topic: '일상생활 배상책임', question: '일상생활배상책임 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?', answer: '비례보상' },
+          { category: '중복 가입 비례 보상', topic: '법률비용', question: '법률비용 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?', answer: '비례보상' },
+          { category: '중복 가입 비례 보상', topic: '홀인원', question: '홀인원비용 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?', answer: '비례보상' },
+          { category: '중복 가입 비례 보상', topic: '가전수리', question: '가전제품 수리비용 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?', answer: '비례보상' },
+          { category: '운전자', topic: '비용담보 비례보상', question: '실제발생 손해를 보장하는 담보(변호사선임비용, 벌금, 자동차사고처리지원금 등)는 실제손해액 한도로 비례보상 된다고 설명 들으셨나요, 중복보상 된다고 설명 들으셨나요?', answer: '비례보상' },
+          { category: '운전자', topic: '면책사항', question: '면허정지, 취소, 벌금 등의 비용담보는 도주, 음주, 무면허 운전 중 사고시 보장여부는 어떻게 설명 들으셨습니까?', answer: '보장안됨' },
+          { category: '운전자', topic: '자녀할인 (만12세 이하)', question: '만12세이하 자녀가 있는 경우 보험료를 할인 받으실 수 있는데요. 해당 내용을 설명 받으셨습니까?', answer: '네' },
+          { category: '갱신형', topic: '보험료 변동', question: '갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?', answer: '인상이나 인하될 수 있음' },
+          { category: '보장 기간 불일치 특약', topic: '특약별 보장기간', question: '가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?', answer: '네' }
+        ]
+      },
+      good_star: {
+        id: 'good_star',
+        type: 'product',
+        title: '굿앤굿스타종합보험',
+        items: [
+          { category: '수술 담보', topic: '수술급여 차등지급', question: '수술비 담보를 가입하셨는데요, 이 담보의 수술급여금은 수술 종류에 따라 다르게 지급된다는 설명 들으셨나요?', answer: '네' },
+          { category: '질병', topic: '면책기간', question: '암 관련 담보의 보장개시일은 가입 첫날부터 적용된다고 설명 받으셨나요? 아니면, 91일째부터 적용된다고 설명 받으셨나요?', answer: '91일째 부터' },
+          { category: '암', topic: '재진단암 보장', question: "재진단암 치료보험금은 ‘첫번째 암' 진단 확정되고 2년 경과 후, 약관에서 정한 '재진단암' 진단시 보험금이 지급된다는 설명 들으셨습니까?", answer: '네' },
+          { category: '암', topic: '감액기간', question: '소액암, 유사암(갑상선암) 등의 암진단시 가입 후 "일정기간" 동안은 보험금의 50%만 지급됩니다, 이 기간이 얼마나 된다고 들으셨나요?', answer: '가입후 1년 이내' },
+          { category: '암', topic: '간접치료 보장', question: '암의 직접치료가 아닌 후유증, 합병증 등을 치료할 경우 보장은 어떻게 된다고 설명 들으셨습니까?', answer: '보장되지 않음' },
+          { category: '중복 가입 비례 보상', topic: '일상생활 배상책임', question: '일상생활배상책임 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?', answer: '비례보상' },
+          { category: '중복 가입 비례 보상', topic: '법률비용', question: '법률비용 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?', answer: '비례보상' },
+          { category: '갱신형', topic: '보험료 변동', question: '갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?', answer: '인상이나 인하될 수 있음' },
+          { category: '보장 기간 불일치 특약', topic: '특약별 보장기간', question: '가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?', answer: '네' }
+        ]
+      },
+      good_child: {
+        id: 'good_child',
+        type: 'product',
+        title: '굿앤굿어린이종합보험',
+        items: [
+          { category: '수술 담보', topic: '수술급여 차등지급', question: '수술비 담보를 가입하셨는데요, 이 담보의 수술급여금은 수술 종류에 따라 다르게 지급된다는 설명 들으셨나요?', answer: '네' },
+          { category: '질병', topic: '면책기간', question: '암 관련 담보의 보장개시일은 가입 첫날부터 적용된다고 설명 받으셨나요? 아니면, 91일째부터 적용된다고 설명 받으셨나요?', answer: '91일째 부터' },
+          { category: '암', topic: '재진단암 보장', question: "재진단암 치료보험금은 ‘첫번째 암' 진단 확정되고 2년 경과 후, 약관에서 정한 '재진단암' 진단시 보험금이 지급된다는 설명 들으셨습니까?", answer: '네' },
+          { category: '암', topic: '감액기간', question: '소액암, 유사암(갑상선암) 등의 암진단시 가입 후 "일정기간" 동안은 보험금의 50%만 지급됩니다, 이 기간이 얼마나 된다고 들으셨나요?', answer: '가입후 1년 이내' },
+          { category: '암', topic: '간접치료 보장', question: '암의 직접치료가 아닌 후유증, 합병증 등을 치료할 경우 보장은 어떻게 된다고 설명 들으셨습니까?', answer: '보장되지 않음' },
+          { category: '중복 가입 비례 보상', topic: '일상생활 배상책임', question: '일상생활배상책임 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?', answer: '비례보상' },
+          { category: '중복 가입 비례 보상', topic: '법률비용', question: '법률비용 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?', answer: '비례보상' },
+          { category: '갱신형', topic: '보험료 변동', question: '갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?', answer: '인상이나 인하될 수 있음' },
+          { category: '보장 기간 불일치 특약', topic: '특약별 보장기간', question: '가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?', answer: '네' }
+        ]
+      },
+      good_1540: {
+        id: 'good_1540',
+        type: 'product',
+        title: '굿앤굿1540종합보험',
+        items: [
+          { category: '수술 담보', topic: '수술급여 차등지급', question: '수술비 담보를 가입하셨는데요, 이 담보의 수술급여금은 수술 종류에 따라 다르게 지급된다는 설명 들으셨나요?', answer: '네' },
+          { category: '질병', topic: '면책기간', question: '암 관련 담보의 보장개시일은 가입 첫날부터 적용된다고 설명 받으셨나요? 아니면, 91일째부터 적용된다고 설명 받으셨나요?', answer: '91일째 부터' },
+          { category: '암', topic: '재진단암 보장', question: "재진단암 치료보험금은 ‘첫번째 암' 진단 확정되고 2년 경과 후, 약관에서 정한 '재진단암' 진단시 보험금이 지급된다는 설명 들으셨습니까?", answer: '네' },
+          { category: '암', topic: '감액기간', question: '소액암, 유사암(갑상선암) 등의 암진단시 가입 후 "일정기간" 동안은 보험금의 50%만 지급됩니다, 이 기간이 얼마나 된다고 들으셨나요?', answer: '가입후 1년 이내' },
+          { category: '암', topic: '간접치료 보장', question: '암의 직접치료가 아닌 후유증, 합병증 등을 치료할 경우 보장은 어떻게 된다고 설명 들으셨습니까?', answer: '보장되지 않음' },
+          { category: '중복 가입 비례 보상', topic: '일상생활 배상책임', question: '일상생활배상책임 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?', answer: '비례보상' },
+          { category: '중복 가입 비례 보상', topic: '법률비용', question: '법률비용 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?', answer: '비례보상' },
+          { category: '갱신형', topic: '보험료 변동', question: '갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?', answer: '인상이나 인하될 수 있음' },
+          { category: '보장 기간 불일치 특약', topic: '특약별 보장기간', question: '가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?', answer: '네' }
+        ]
+      },
+      happy_life: {
+        id: 'happy_life',
+        type: 'product',
+        title: '행복가득생활보장보험',
+        items: [
+          { category: '수술 담보', topic: '수술급여 차등지급', question: '수술비 담보를 가입하셨는데요, 이 담보의 수술급여금은 수술 종류에 따라 다르게 지급된다는 설명 들으셨나요?', answer: '네' },
+          { category: '갱신형', topic: '보험료 변동', question: '갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?', answer: '인상이나 인하될 수 있음' },
+          { category: '보장 기간 불일치 특약', topic: '특약별 보장기간', question: '가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?', answer: '네' },
+          { category: '중복 가입 비례 보상', topic: '벌금', question: '화재벌금 또는 과실치사상벌금 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?', answer: '비례보상' },
+          { category: '중복 가입 비례 보상', topic: '일상생활 배상책임', question: '일상생활배상책임 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?', answer: '비례보상' },
+          { category: '중복 가입 비례 보상', topic: '법률', question: '법률비용 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?', answer: '비례보상' },
+          { category: '중복 가입 비례 보상', topic: '홀인원', question: '홀인원비용 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?', answer: '비례보상' },
+          { category: '중복 가입 비례 보상', topic: '가전수리', question: '가전제품 수리비용 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?', answer: '비례보상' }
+        ]
+      },
+      success_master: {
+        id: 'success_master',
+        type: 'product',
+        title: '성공마스터재산종합보험',
+        items: [
+          { category: '갱신형', topic: '보험료 변동', question: '갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?', answer: '인상이나 인하될 수 있음' },
+          { category: '보장 기간 불일치 특약', topic: '특약별 보장기간', question: '가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?', answer: '네' },
+          { category: '중복 가입 비례 보상', topic: '벌금', question: '화재벌금 또는 과실치사상벌금 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?', answer: '비례보상' },
+          { category: '중복 가입 비례 보상', topic: '일상생활 배상책임', question: '일상생활배상책임 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?', answer: '비례보상' },
+          { category: '중복 가입 비례 보상', topic: '법률', question: '법률비용 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?', answer: '비례보상' },
+          { category: '중복 가입 비례 보상', topic: '가전수리', question: '가전제품 수리비용 담보는 중복으로 가입했을 때 보험금도 중복으로 받을 수 있다고 들으셨나요, 아니면 실제 손해액을 한도로 비례보상 된다고 들으셨나요?', answer: '비례보상' }
+        ]
+      },
+      silson_basic: {
+        id: 'silson_basic',
+        type: 'product',
+        title: '실손의료비보장보험',
+        items: [
+          { category: '실손', topic: '비례보상', question: '실손의료비 담보에 중복 가입시 실제손해액을 한도로 비례보상 된다고 설명 들으셨나요, 아니면 중복보상 된다고 설명 들으셨나요?', answer: '비례보상' },
+          { category: '실손', topic: '보상제외', question: '성형수술, 교정, 보신용 영양제 등 치료목적이 아닌 의료비와 한방·치과 관련 비급여 의료비 등도 보장받으실 수 있다고 설명 들으셨나요?', answer: '보장안됨' },
+          { category: '실손', topic: '자기 부담금 확인', question: '보장대상 의료비 중 중증 비급여 항목, 비중증 비급여 항목의 자기부담률은 각각 몇 %라고 들으셨나요?', answer: '중증 비급여 30% 비중증 비급여 50%' },
+          { category: '갱신형', topic: '보험료 변동', question: '갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?', answer: '인상이나 인하될 수 있음' },
+          { category: '보장 기간 불일치 특약', topic: '특약별 보장기간', question: '가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?', answer: '네' }
+        ]
+      },
+      silson_senior: {
+        id: 'silson_senior',
+        type: 'product',
+        title: '노후실손의료비보장보험',
+        items: [
+          { category: '실손', topic: '비례보상', question: '실손의료비 담보에 중복 가입시 실제손해액을 한도로 비례보상 된다고 설명 들으셨나요, 아니면 중복보상 된다고 설명 들으셨나요?', answer: '비례보상' },
+          { category: '실손', topic: '보상제외', question: '성형수술, 교정, 보신용 영양제 등 치료목적이 아닌 의료비와 한방·치과 관련 비급여 의료비 등도 보장받으실 수 있다고 설명 들으셨나요?', answer: '보장안됨' },
+          { category: '실손', topic: '자기 부담금 확인', question: '보장대상 의료비 중 중증 비급여 항목, 비중증 비급여 항목의 자기부담률은 각각 몇 %라고 들으셨나요?', answer: '중증 비급여 30% 비중증 비급여 50%' },
+          { category: '갱신형', topic: '보험료 변동', question: '갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?', answer: '인상이나 인하될 수 있음' },
+          { category: '보장 기간 불일치 특약', topic: '특약별 보장기간', question: '가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?', answer: '네' }
+        ]
+      },
+      silson_sick: {
+        id: 'silson_sick',
+        type: 'product',
+        title: '유병력자실손의료비보장보험',
+        items: [
+          { category: '실손', topic: '비례보상', question: '실손의료비 담보에 중복 가입시 실제손해액을 한도로 비례보상 된다고 설명 들으셨나요, 아니면 중복보상 된다고 설명 들으셨나요?', answer: '비례보상' },
+          { category: '실손', topic: '보상제외', question: '성형수술, 교정, 보신용 영양제 등 치료목적이 아닌 의료비와 한방·치과 관련 비급여 의료비 등도 보장받으실 수 있다고 설명 들으셨나요?', answer: '보장안됨' },
+          { category: '실손', topic: '자기부담금 (유병자)', question: '보장대상 의료비 중 급여부분의 자기부담금은 몇 %로 설명 들으셨습니까?', answer: '30%' },
+          { category: '갱신형', topic: '보험료 변동', question: '갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?', answer: '인상이나 인하될 수 있음' },
+          { category: '보장 기간 불일치 특약', topic: '특약별 보장기간', question: '가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?', answer: '네' }
+        ]
+      },
+      perfect_care: {
+        id: 'perfect_care',
+        type: 'product',
+        title: '퍼펙트케어간병보험',
+        items: [
+          { category: '치매', topic: '가입목적', question: '가입하신 상품이 저축 또는 연금 목적의 상품이라고 설명 받으셨나요, 치매진단 등을 보장하는 보장성상품이라고 설명 받으셨나요?', answer: '보장성 상품' },
+          { category: '치매', topic: '보장대상', question: '가입하신 치매진단비는 경도, 증등도, 중증치매척도검사 결과에 따라 보장된다는 설명 들으셨나요?', answer: '네' },
+          { category: '치매', topic: '대리청구인', question: '대리청구인 지정제도(사전 지정 대리인을 통한 보험금 청구)에 대해 설명 들으셨습니까?', answer: '네' },
+          { category: '유병자', topic: '일반심사 비교 (간편심사)', question: '가입하신 상품은 가입심사기준이 완화된 간편심사 상품으로 일반심사 상품보다 보험료가 저렴하다고 설명 받으셨나요, 아니면 비싸다고 설명 받으셨나요?', answer: '(보험료가) 비싸다고' }
+        ]
+      },
+      life_dignity: {
+        id: 'life_dignity',
+        type: 'product',
+        title: '인생의품격종합보험',
+        items: [
+          { category: '해지 환급금', topic: '해지환급금 미지급형', question: '보험료 납입기간 중 중도해지 시 해약환급금이 지급되지 않는다는 설명을 들으셨나요?', answer: '네' },
+          { category: '수술 담보', topic: '수술급여 차등지급', question: '수술비 담보를 가입하셨는데요, 이 담보의 수술급여금은 수술 종류에 따라 다르게 지급된다는 설명 들으셨나요?', answer: '네' },
+          { category: '암', topic: '면책기간', question: '암 관련 담보의 보장개시일은 가입 첫날부터 적용된다고 설명 받으셨나요? 아니면, 91일째부터 적용된다고 설명 받으셨나요?', answer: '91일째 부터' },
+          { category: '암', topic: '감액기간', question: '소액암, 유사암(갑상선암) 등의 암진단시 가입 후 "일정기간" 동안은 보험금의 50%만 지급됩니다, 이 기간이 얼마나 된다고 들으셨나요?', answer: '가입후 1년 이내' },
+          { category: '암', topic: '간접치료 보장', question: '암의 직접치료가 아닌 후유증, 합병증 등을 치료할 경우 보장은 어떻게 된다고 설명 들으셨습니까?', answer: '보장되지 않음' },
+          { category: '치매', topic: '가입목적', question: '가입하신 상품이 저축 또는 연금 목적의 상품이라고 설명 받으셨나요, 치매진단 등을 보장하는 보장성상품이라고 설명 받으셨나요?', answer: '보장성 상품' },
+          { category: '치매', topic: '보장대상', question: '가입하신 치매진단비는 경도, 증등도, 중증치매척도검사 결과에 따라 보장된다는 설명 들으셨나요?', answer: '네' },
+          { category: '치매', topic: '대리청구인', question: '대리청구인 지정제도(사전 지정 대리인을 통한 보험금 청구)에 대해 설명 들으셨습니까?', answer: '네' },
+          { category: '유병자', topic: '일반심사 비교 (간편심사)', question: '가입하신 상품은 가입심사기준이 완화된 간편심사 상품으로 일반심사 상품보다 보험료가 저렴하다고 설명 받으셨나요, 아니면 비싸다고 설명 받으셨나요?', answer: '(보험료가) 비싸다고' },
+          { category: '갱신형', topic: '보험료 변동', question: '갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?', answer: '인상이나 인하될 수 있음' },
+          { category: '보장 기간 불일치 특약', topic: '특약별 보장기간', question: '가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?', answer: '네' }
+        ]
+      },
+      good_pet: {
+        id: 'good_pet',
+        type: 'product',
+        title: '굿앤굿우리펫보험',
+        items: [
+          { category: '공통', topic: '고지의무', question: "반려동물의 현재까지 질병사고로 인한 치료 등을 사실대로 알리지 않으면 향후 보험금 지급이 제한될 수 있는데요. 가입하실 때, '계약전 알릴의무 사항'에 대하여 정확히 확인하고 작성하셨습니까?", answer: '네' },
+          { category: '펫보험 의료비 담보', topic: '반려동물 의료비', question: '반려동물(반려견,반려묘)의료비 담보를 중복으로 가입하는 경우 중복보상 된다고 설명 받으셨나요? 아니면, 실제손해액을 한도로 비례보상 된다고 설명 받으셨나요?', answer: '비례보상' },
+          { category: '펫보험 의료비 담보', topic: '자기부담금', question: '반려동물(반려견,반려묘)의료비는 자기부담금을 차감한 후 지급된다는 설명 받으셨나요?', answer: '네' },
+          { category: '중복 가입 비례 보상', topic: '반려견 배상책임', question: '반려견배상책임 담보는 중복가입시 보험금을 중복해서 받으실 수 있다고 설명 받으셨나요? 아니면 실제손해액을 한도로 비례보상 된다고 설명 받으셨나요?', answer: '비례보상' },
+          { category: '갱신형', topic: '보험료 변동', question: '갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?', answer: '인상이나 인하될 수 있음' },
+          { category: '보장 기간 불일치 특약', topic: '특약별 보장기간', question: '가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?', answer: '네' }
+        ]
+      },
+      double_cancer: {
+        id: 'double_cancer',
+        type: 'product',
+        title: '두배받는암보험',
+        items: [
+          { category: '질병', topic: '면책기간', question: '암 관련 담보의 보장개시일은 가입 첫날부터 적용된다고 설명 받으셨나요? 아니면, 91일째부터 적용된다고 설명 받으셨나요?', answer: '91일째부터' },
+          { category: '암', topic: '재진단암 보장', question: "재진단암 치료보험금은 ‘첫번째 암' 진단 확정되고 2년 경과 후, 약관에서 정한 '재진단암' 진단시 보험금이 지급된다는 설명 들으셨습니까?", answer: '네' },
+          { category: '암', topic: '감액기간', question: '소액암, 유사암(갑상선암) 등의 암진단시 가입 후 "일정기간" 동안은 보험금의 50%만 지급됩니다, 이 기간이 얼마나 된다고 들으셨나요?', answer: '가입후 1년 이내' },
+          { category: '암', topic: '간접치료 보장', question: '암의 직접치료가 아닌 후유증, 합병증 등을 치료할 경우 보장은 어떻게 된다고 설명 들으셨습니까?', answer: '보장되지 않음' },
+          { category: '갱신형', topic: '보험료 변동', question: '갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?', answer: '인상이나 인하될 수 있음' },
+          { category: '보장 기간 불일치 특약', topic: '특약별 보장기간', question: '가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?', answer: '네' }
+        ]
+      },
+      care_double_dementia: {
+        id: 'care_double_dementia',
+        type: 'product',
+        title: '케어더블암치매보험',
+        items: [
+          { category: '암', topic: '면책기간', question: '암 관련 담보의 보장개시일은 가입 첫날부터 적용된다고 설명 받으셨나요? 아니면, 91일째부터 적용된다고 설명 받으셨나요?', answer: '91일째 부터' },
+          { category: '암', topic: '재진단암 보장', question: "재진단암 치료보험금은 ‘첫번째 암' 진단 확정되고 2년 경과 후, 약관에서 정한 '재진단암' 진단시 보험금이 지급된다는 설명 들으셨습니까?", answer: '네' },
+          { category: '암', topic: '감액기간', question: '소액암, 유사암(갑상선암) 등의 암진단시 가입 후 "일정기간" 동안은 보험금의 50%만 지급됩니다, 이 기간이 얼마나 된다고 들으셨나요?', answer: '가입후 1년 이내' },
+          { category: '암', topic: '간접치료 보장', question: '암의 직접치료가 아닌 후유증, 합병증 등을 치료할 경우 보장은 어떻게 된다고 설명 들으셨습니까?', answer: '보장되지 않음' },
+          { category: '치매', topic: '가입목적', question: '가입하신 상품이 저축 또는 연금 목적의 상품이라고 설명 받으셨나요, 치매진단 등을 보장하는 보장성상품이라고 설명 받으셨나요?', answer: '보장성 상품' },
+          { category: '치매', topic: '보장대상', question: '가입하신 치매진단비는 경도, 증등도, 중증치매척도검사 결과에 따라 보장된다는 설명 들으셨나요?', answer: '네' },
+          { category: '치매', topic: '대리청구인', question: '대리청구인 지정제도(사전 지정 대리인을 통한 보험금 청구)에 대해 설명 들으셨습니까?', answer: '네' },
+          { category: '유병자', topic: '일반심사 비교 (간편심사)', question: '가입하신 상품은 가입심사기준이 완화된 간편심사 상품으로 일반심사 상품보다 보험료가 저렴하다고 설명 받으셨나요, 아니면 비싸다고 설명 받으셨나요?', answer: '(보험료가) 비싸다고' },
+          { category: '갱신형', topic: '보험료 변동', question: '갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?', answer: '인상이나 인하될 수 있음' },
+          { category: '보장 기간 불일치 특약', topic: '특약별 보장기간', question: '가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?', answer: '네' }
+        ]
+      },
+      bright_smile_dental: {
+        id: 'bright_smile_dental',
+        type: 'product',
+        title: '밝게웃는얼굴치아보험',
+        items: [
+          { category: '치아', topic: '보장 횟수 제한I', question: '보철치료 중 틀니의 경우 연간 보상해 드리는 횟수에 제한이 없다고 들으셨나요, 아니면 제한이 있다고 들으셨나요?', answer: '연간 보상횟수에 제한있음 (틀니 연간1회)' },
+          { category: '치아', topic: '보장 횟수 제한II', question: '보철치료 중 틀니, 임플란트의 경우 연간 보상해 드리는 횟수에 제한이 없다고 들으셨나요, 아니면 제한이 있다고 들으셨나요?', answer: '연간 보상횟수에 제한있음 (틀니 연간1회, 임플란트 연간3회)' },
+          { category: '치아', topic: '면책기간', question: '치과질환으로 인한 보철치료는 최초 계약일로부터 90일째 되는 다음날부터 보장된다는 설명 들으셨나요?', answer: '네' },
+          { category: '치아', topic: '감액지급 기간', question: '치과질환으로 인한 보철치료는 가입 후 2년동안에는 가입금액의 50%만 지급된다는 설명 받으셨나요?', answer: '네' },
+          { category: '치아', topic: '감액지급 기간II', question: '치과질환으로 인한 보철치료는 가입 후 1년동안에는 가입금액의 50%만 지급된다는 설명 들으셨나요?', answer: '네' },
+          { category: '갱신형', topic: '보험료 변동', question: '갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?', answer: '인상이나 인하될 수 있음' },
+          { category: '보장 기간 불일치 특약', topic: '특약별 보장기간', question: '가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?', answer: '네' }
+        ]
+      },
+      good_child_dental: {
+        id: 'good_child_dental',
+        type: 'product',
+        title: '굿앤굿어린이치아보험',
+        items: [
+          { category: '치아', topic: '보장 횟수 제한I', question: '보철치료 중 틀니의 경우 연간 보상해 드리는 횟수에 제한이 없다고 들으셨나요, 아니면 제한이 있다고 들으셨나요?', answer: '연간 보상횟수에 제한있음 (틀니 연간1회)' },
+          { category: '치아', topic: '보장 횟수 제한II', question: '보철치료 중 틀니, 임플란트의 경우 연간 보상해 드리는 횟수에 제한이 없다고 들으셨나요, 아니면 제한이 있다고 들으셨나요?', answer: '연간 보상횟수에 제한있음 (틀니 연간1회, 임플란트 연간3회)' },
+          { category: '치아', topic: '면책기간', question: '치과질환으로 인한 보철치료는 최초 계약일로부터 90일째 되는 다음날부터 보장된다는 설명 들으셨나요?', answer: '네' },
+          { category: '치아', topic: '감액지급 기간', question: '치과질환으로 인한 보철치료는 가입 후 2년동안에는 가입금액의 50%만 지급된다는 설명 받으셨나요?', answer: '네' },
+          { category: '치아', topic: '감액지급 기간II', question: '치과질환으로 인한 보철치료는 가입 후 1년동안에는 가입금액의 50%만 지급된다는 설명 들으셨나요?', answer: '네' },
+          { category: '갱신형', topic: '보험료 변동', question: '갱신형 담보는 갱신주기에 따라 자동 갱신됩니다. 갱신 시 보험료가 인상되지 않는다고 설명들으셨나요, 인상 될 수도 있다고 설명 들으셨나요?', answer: '인상이나 인하될 수 있음' },
+          { category: '보장 기간 불일치 특약', topic: '특약별 보장기간', question: '가입하신 특약 갱신여부 및 특약별 보장기간에 따라 주계약과 특약의 보장기간이 다를 수도 있습니다. 이에 대해 설명들으셨나요?', answer: '네' }
+        ]
+      },
+      pension_savings: {
+        id: 'pension_savings',
+        type: 'product',
+        title: '연금/저축 (연금저축손해노후웰스보험,하이드림저축보험,리치웨이저축보험)',
+        items: [
+          { category: '저축성', topic: '사업비 차감', question: '납입하신 보험료가 모두 적립된다고 설명 들으셨나요, 아니면, 보험료 중에서 계약체결 및 관리비용 등을 제외한 금액이 적립된다고 설명 들으셨나요?', answer: '계약체결 비용 등이 제외된 금액 이 적립됨' },
+          { category: '저축성', topic: '원금도달 기간', question: '현재 공시이율은 매달 변동되는데요. 현재 이율로 적용했을 때 원금소실이 안되는 유지기간에 대한 설명을 들으셨나요?', answer: '설명들었음' },
+          { category: '저축성', topic: '해약 환급금', question: '보험계약을 중도해지 하여도 원금손실이 없다고 설명 받으셨나요, 아니면 환급금이 납입한 보험료 보다 적을 수 있다고 설명 받으셨나요?', answer: '중도해지 시 원금손실 이 발생 될 수 있음' },
+          { category: '연금', topic: '가입목적', question: '가입하신 상품은 은행의 예금, 적금처럼 목돈마련을 목적으로 가입하는 단기 저축성 상품으로 설명 받으셨나요? 아니면, 노후생활자금 마련을 위한 연금보험으로 설명 받으셨나요?', answer: '연금보험' },
+          { category: '연금', topic: '지급액 변동', question: '가입하신 상품의 연금수령액은 향후 이율이나 운용수익, 납입기간등에 따라 변동 없다고 설명 들으셨나요? 아니면 변동 될 수 있다고 설명 들으셨나요?', answer: '연금지급액 이 변동될 수 있음' },
+          { category: '연금', topic: '세액공제', question: '가입하신 연금저축은 연말정산시 세액공제 혜택이 있으나, 중도 해지시에는 소득세가 소급과세 된다는 설명을 들으셨나요?', answer: '예' }
+        ]
+      }
+    };
+
+    const SHEETS_DATA = {
+      common_contractor: COMMON_DATA.contractor,
+      common_insured: COMMON_DATA.insured,
+      ...PRODUCTS_DATA
+    };
+
+    // Exact 21 Product Order
+    const PRODUCT_ORDER = [
+      'perfect_plus',
+      'simple_31010',
+      'naemam_n',
+      'naesalm_3n',
+      'newhicar_driver',
+      'good_star',
+      'good_child',
+      'good_1540',
+      'happy_life',
+      'success_master',
+      'silson_basic',
+      'silson_senior',
+      'silson_sick',
+      'perfect_care',
+      'life_dignity',
+      'good_pet',
+      'double_cancer',
+      'care_double_dementia',
+      'bright_smile_dental',
+      'good_child_dental',
+      'pension_savings'
+    ];
+
+    const RECENT_STORAGE_KEY = 'gangseo_wanpan_recent_v2';
+    const DEFAULT_RECENT_IDS = ['perfect_plus', 'simple_31010', 'silson_senior'];
+
+    let recentIds = loadRecentIds();
+    let currentView = 'home';
+    let currentDetailId = null;
+    let currentCommonId = 'common_contractor';
+    let detailReturnView = 'products';
+    let productFilterQuery = '';
+<!-- ... existing code ... -->
+    // =========================================================================
+    // 4. NAVIGATION & VIEW CONTROLLERS
+    // =========================================================================
+    function navigateTo(viewName) {
+      currentView = viewName;
+      ['home', 'products', 'detail', 'common'].forEach(v => {
+        const el = document.getElementById('view-' + v);
+        if (v === viewName) {
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      });
+
+      if (viewName === 'home') {
+        renderHomeRecentList();
+      } else if (viewName === 'products') {
+        renderProductRecentChips();
+        renderProductCards();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openCommon(tabKey) {
+      const sheetId = tabKey === 'insured' ? 'common_insured' : 'common_contractor';
+      const sheet = SHEETS_DATA[sheetId];
+      if (!sheet) return;
+
+      currentCommonId = sheetId;
+
+      const btnC = document.getElementById('toggle-contractor');
+      const btnI = document.getElementById('toggle-insured');
+      if (sheetId === 'common_contractor') {
+        btnC.className = 'flex-1 py-2 rounded-lg text-[15.5px] font-extrabold bg-[#1E4D3B] text-white shadow-2xs transition-all cursor-pointer';
+        btnI.className = 'flex-1 py-2 rounded-lg text-[15.5px] font-extrabold text-gray-600 hover:text-gray-900 transition-all cursor-pointer';
+      } else {
+        btnI.className = 'flex-1 py-2 rounded-lg text-[15.5px] font-extrabold bg-[#1E4D3B] text-white shadow-2xs transition-all cursor-pointer';
+        btnC.className = 'flex-1 py-2 rounded-lg text-[15.5px] font-extrabold text-gray-600 hover:text-gray-900 transition-all cursor-pointer';
+      }
+
+      document.getElementById('common-title').textContent = sheet.title;
+      renderTableRows('common-table-body', sheet.items, sheetId);
+      navigateTo('common');
+    }
+
+    function openDetail(sheetId, fromView = null) {
+      if (sheetId === 'common_contractor' || sheetId === 'common_insured') {
+        openCommon(sheetId === 'common_insured' ? 'insured' : 'contractor');
+        return;
+      }
+
+      const sheet = SHEETS_DATA[sheetId];
+      if (!sheet) return;
+
+      currentDetailId = sheetId;
+      detailReturnView = fromView || 'products';
+
+      if (sheet.type === 'product') {
+        recordRecentProduct(sheetId);
+      }
+
+      // Configure Back Labels
+      const backLabel = detailReturnView === 'home' ? '홈으로' : '상품별 안내';
+      document.getElementById('detail-back-label').textContent = backLabel;
+      document.getElementById('detail-bottom-back-label').textContent = backLabel;
+
+      // Title & Subtitle
+      document.getElementById('detail-title').textContent = sheet.title;
+      const subEl = document.getElementById('detail-subtitle');
+      if (sheet.subtitle) {
+        subEl.textContent = sheet.subtitle;
+        subEl.classList.remove('hidden');
+      } else {
+        subEl.classList.add('hidden');
+      }
+
+      // Render 4-Column Table with Vertical Rowspan Merging for '구분'
+      renderTableRows('detail-table-body', sheet.items, sheetId);
+
+      navigateTo('detail');
+    }
+
+    function goBackFromDetail() {
+      navigateTo(detailReturnView || 'products');
+    }
+
+    function renderTableRows(tbodyId, items, sheetId) {
+      const tbody = document.getElementById(tbodyId);
+
+      // Precompute rowspan for consecutive identical categories
+      const rowspans = new Array(items.length).fill(1);
+      for (let i = 0; i < items.length; i++) {
+        if (rowspans[i] === 0) continue;
+        let count = 1;
+        while (i + count < items.length && items[i + count].category === items[i].category) {
+          rowspans[i + count] = 0;
+          count++;
+        }
+        rowspans[i] = count;
+      }
+
+      tbody.innerHTML = items.map((item, idx) => {
+        const span = rowspans[idx];
+        const categoryCell = span > 0
+          ? `<td class="col-category" rowspan="${span}">${formatCategoryLabel(item.category)}</td>`
+          : '';
+
+        return `
+          <tr>
+            ${categoryCell}
+            <td class="col-topic">${escapeHtml(item.topic)}</td>
+            <td class="col-question" onclick="copyRowQA('${sheetId}', ${idx})" title="터치 시 질문·답변 복사">${escapeHtml(item.question)}</td>
+            <td class="col-answer">${escapeHtml(item.answer)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function formatCategoryLabel(cat) {
+      return escapeHtml(cat);
+    }
+
+    function copyRowQA(sheetId, idx) {
+      const sheet = SHEETS_DATA[sheetId];
+      if (!sheet || !sheet.items[idx]) return;
+      const it = sheet.items[idx];
+      const text = `[${sheet.title} - ${it.topic}]\nQ. ${it.question}\n▶ 답변: ${it.answer}`;
+      copyToClipboard(text, `'${it.topic}' 질문·답변이 복사되었습니다.`);
+    }
+<!-- ... existing code ... -->
+    // =========================================================================
+    // 7. HIGH-RESOLUTION IMAGE SAVE (html2canvas) & UTILITIES
+    // =========================================================================
+    async function downloadDetailImage(captureElementId = 'capture-area', targetSheetId = null) {
+      const sheetId = targetSheetId || currentDetailId;
+      const sheet = SHEETS_DATA[sheetId];
+      if (!sheet) return;
+
+      const captureEl = document.getElementById(captureElementId);
+      if (!captureEl) return;
+      showToast('안내문 이미지를 생성하고 있습니다...');
+
+      try {
+        const canvas = await html2canvas(captureEl, {
+          scale: 2.5,
+          backgroundColor: '#F7F6F2',
+          useCORS: true,
+          logging: false
+        });
+<!-- ... existing code ... -->
