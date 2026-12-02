@@ -967,10 +967,6 @@
       </button>
     </div>
 
-    <div class="tab-bar">
-      <button id="tab-contractor" class="tab-btn active" onclick="openCommonGuide('contractor')">계약자 공통 (11)</button>
-      <button id="tab-insured" class="tab-btn" onclick="openCommonGuide('insured')">피보험자 (3)</button>
-    </div>
 
     <div id="capture-common" class="capture-area">
       <div class="detail-title-row">
@@ -1271,12 +1267,6 @@ function getItemsForLang(items, lang = 'ko') {
   return items.filter(row => !row.koOnly);
 }
 
-function updateCommonTabCounts(lang = 'ko') {
-  const cBtn = document.getElementById('tab-contractor');
-  const iBtn = document.getElementById('tab-insured');
-  if (cBtn) cBtn.textContent = `계약자 공통 (${getItemsForLang(COMMON_DATA.contractor.items, lang).length})`;
-  if (iBtn) iBtn.textContent = `피보험자 (${getItemsForLang(COMMON_DATA.insured.items, lang).length})`;
-}
 
 function buildMergedRowsHtml(items, title, lang = 'ko') {
   const isForeign = lang !== 'ko';
